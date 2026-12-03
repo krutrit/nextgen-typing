@@ -41,3 +41,6 @@
 | Task 34: TDD RED - Add tests for Top Bar auto-versioning, target grade label, and GAS sync warning | Completed | All 3 new RED tests verified failing before implementation |
 | Task 35: TDD GREEN - Implement Top Bar version badge, GitHub Actions auto-stamp, sidebar grade label, and GAS sync warning | Completed | index.html and .github/workflows/pages.yml updated cleanly |
 | Task 36: Full verification & GitHub Pages deployment | Completed | All 102/102 tests pass; build check clean; deployed with auto-versioning |
+| Task 37: TDD RED - Write tests for Backspace Stop-and-Delete, EN Shift lessons, and Mechanical keyboard SFX | Completed | All 4 new RED tests verified failing before implementation |
+| Task 38: TDD GREEN - Implement Backspace Stop-and-Delete mode, EN mixed-case lessons, and Mechanical SFX | Completed | index.html updated cleanly with zero side-effects |
+| Task 39: Full verification & GitHub Pages deployment | Completed | All 106/106 tests pass; build check clean; deployed to GitHub Pages |

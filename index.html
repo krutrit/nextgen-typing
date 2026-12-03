@@ -182,8 +182,8 @@
                     </div>
                     <div class="w-px h-8 bg-slate-700"></div>
                     <div class="flex flex-col items-center">
-                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">ผิด</span>
-                        <span id="error-count" class="text-xl font-mono font-bold text-red-400 tabular-nums">0</span>
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">ลบ (⌫)</span>
+                        <span id="error-count" class="text-xl font-mono font-bold text-amber-400 tabular-nums">0</span>
                     </div>
                     <div class="w-px h-8 bg-slate-700"></div>
                     <!-- New: Character Count -->
@@ -206,6 +206,7 @@
 
                     <div class="w-full max-w-5xl bg-slate-800/80 backdrop-blur rounded-2xl p-8 shadow-2xl border border-slate-700/50 relative h-32 lg:h-40 flex items-center justify-center shrink-0 overflow-hidden ring-1 ring-slate-700/50">
                         <div id="typing-area" class="w-full text-3xl lg:text-4xl leading-relaxed font-mono relative z-10 whitespace-nowrap text-center px-4" style="line-height: 1.5;"></div>
+                        <div id="backspace-hint" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 bg-rose-600/90 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg z-20 animate-pulse pointer-events-none">⌫ กดปุ่ม Backspace เพื่อลบและพิมพ์ใหม่</div>
                         <div class="absolute inset-0 flex items-center justify-center text-slate-500 pointer-events-none z-0 text-sm font-medium animate-pulse" id="start-message">กดปุ่มใดก็ได้เพื่อเริ่มฝึก...</div>
                     </div>
                     
@@ -666,16 +667,16 @@
             { chars: "นิทานกบเลือกนาย", name: "นิทาน 10", type: "sentence", source: ["ฝูงกบอาศัยอยู่ในบึงอย่างสงบสุข แต่พวกมันอยากได้เจ้านายมาปกครอง จึงขอพรจากเทวดา เทวดาโยนขอนไม้ลงมาให้ ฝูงกบเห็นขอนไม้อยู่นิ่งๆ จึงเบื่อและขอเจ้านายใหม่ คราวนี้เทวดาส่งนกกระสาลงมา นกกระสากินกบเป็นอาหาร ฝูงกบพากันร้องขอชีวิต แต่เทวดากล่าวว่า ในเมื่อพวกเจ้าไม่พอใจในความสงบสุข ก็จงรับผลของการกระทำนั้นเถิด"] }
         ],
         EN: [
-            { chars: "asdfjkl", name: "Home Row" }, 
-            { chars: "gh", name: "Index Reaches" }, 
-            { chars: "ertyuiop", name: "Top Row" }, 
-            { chars: "qw", name: "Pinky Reaches" }, 
-            { chars: "zxcvbnm", name: "Bottom Row" }, 
-            { chars: "qwerasdfzxcv", name: "Left Hand Only" }, 
-            { chars: "yuiophjklnm", name: "Right Hand Only" }, 
-            { chars: "ASDFJKL", name: "Capital Letters (Left)" }, 
-            { chars: "YUIOPHJKLNM", name: "Capital Letters (Right)" }, 
-            { chars: "Common Words", type: "words", source: ["the", "and", "for", "are", "but", "not", "you", "all", "can", "her", "was", "one", "our", "out", "day", "get"] }, 
+            { chars: "aAsSdDfFjJkKlL", name: "Home Row (+ Shift)" }, 
+            { chars: "gGhHaAsSdDfF", name: "Index Reaches (+ Shift)" }, 
+            { chars: "eErRtTyYuUiIoOpP", name: "Top Row (+ Shift)" }, 
+            { chars: "qQwWeErR", name: "Pinky Reaches (+ Shift)" }, 
+            { chars: "zZxXcCvVbBnNmM", name: "Bottom Row (+ Shift)" }, 
+            { chars: "qQwWeErRaAsSdDfFzZxXcCvV", name: "Left Hand (+ Shift)" }, 
+            { chars: "yYuUiIoOpPhHjJkKlLnNmM", name: "Right Hand (+ Shift)" }, 
+            { chars: "Shift Pairs (Left)", name: "Shift Pairs (Left)", type: "words", source: ["Aa", "Ss", "Dd", "Ff", "Gg", "Qq", "Ww", "Ee", "Rr", "Tt", "Zz", "Xx", "Cc", "Vv", "Bb"] }, 
+            { chars: "Shift Pairs (Right)", name: "Shift Pairs (Right)", type: "words", source: ["Hh", "Jj", "Kk", "Ll", "Yy", "Uu", "Ii", "Oo", "Pp", "Nn", "Mm"] }, 
+            { chars: "Common Words (+ Shift)", name: "Common Words (+ Shift)", type: "words", source: ["The", "And", "For", "Are", "But", "You", "All", "Can", "Apple", "Book", "School", "Friend", "Happy", "Tiger", "Water", "Music", "Green", "Smile", "Star", "Home"] }, 
             { chars: "The Tortoise and the Hare", name: "Fable 1", type: "sentence", source: ["A hare was making fun of the tortoise one day for being so slow. The tortoise challenged him to a race. The hare was so sure of winning that he took a nap during the race. The tortoise kept walking slowly but steadily and won the race."] },
             { chars: "The Boy Who Cried Wolf", name: "Fable 2", type: "sentence", source: ["A shepherd boy repeatedly tricked villagers into thinking a wolf was attacking his flock. When a wolf actually appeared and the boy called for help, the villagers believed it was another false alarm, and the sheep were eaten."] },
             { chars: "The Lion and the Mouse", name: "Fable 3", type: "sentence", source: ["A lion caught a mouse but let it go when the mouse promised to help him one day. Later, the lion was caught in a hunter's net. The mouse heard the lion roar and chewed through the ropes to free him."] },
@@ -818,6 +819,8 @@
         userInput: '', 
         startTime: null, 
         errors: 0, 
+        backspaceCount: 0,
+        pendingWrongChar: null,
         timerInterval: null, 
         isSoundOn: true,
         currentUser: null,
@@ -1902,12 +1905,28 @@
             // ใช้ inline แทน inline-block เพื่อให้วรรณยุกต์และสระภาษาไทยสามารถประกอบร่างกับพยัญชนะข้างหน้าได้เป็นปกติ
             span.className = 'transition-colors duration-100 border-b-2 border-transparent inline ' + (char === ' ' ? ' min-w-[0.6em] rounded-sm' : ''); 
             
-            if (absoluteIdx < state.userInput.length) span.classList.add(state.userInput[absoluteIdx] === state.text[absoluteIdx] ? 'text-indigo-400' : 'text-red-400', state.userInput[absoluteIdx] !== state.text[absoluteIdx] ? 'bg-red-500/10' : 'none');
-            else if (absoluteIdx === state.userInput.length) span.classList.add('cursor', 'bg-slate-700', 'text-white', 'rounded');
-            else span.classList.add('text-slate-600');
+            if (absoluteIdx < state.userInput.length) {
+                span.classList.add('text-indigo-400');
+            } else if (absoluteIdx === state.userInput.length) {
+                if (state.pendingWrongChar !== null) {
+                    const wrongDisplay = state.pendingWrongChar === ' ' ? '␣' : state.pendingWrongChar;
+                    span.innerHTML = wrongDisplay;
+                    span.classList.add('cursor', 'bg-rose-600/40', 'text-rose-200', 'border-rose-400', 'rounded', 'px-0.5');
+                } else {
+                    span.classList.add('cursor', 'bg-slate-700', 'text-white', 'rounded');
+                }
+            } else {
+                span.classList.add('text-slate-600');
+            }
             
             area.appendChild(span);
         });
+
+        const bsHint = document.getElementById('backspace-hint');
+        if (bsHint) {
+            if (state.pendingWrongChar !== null) bsHint.classList.remove('hidden');
+            else bsHint.classList.add('hidden');
+        }
         
         document.getElementById('progress-bar').style.width = `${(state.userInput.length / state.text.length) * 100}%`;
         if (state.userInput.length >= state.text.length) area.innerHTML = '<span class="text-green-400 font-bold text-2xl">🎉 เสร็จสิ้น!</span>';
@@ -1958,35 +1977,67 @@
 
     function handleTyping(e) {
         if (isCurrentCourseFinished()) return;
-        if(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && e.target === document.body) e.preventDefault();
+        if(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Backspace'].includes(e.code) || e.key === 'Backspace') {
+            if (typeof e.preventDefault === 'function' && (e.target === document.body || e.key === 'Backspace')) e.preventDefault();
+        }
         const input = document.getElementById('hidden-input');
         if (document.activeElement !== input && input && document.getElementById('login-modal').classList.contains('hidden') && document.getElementById('admin-panel').classList.contains('hidden')) input.focus();
         if (['Shift', 'Control', 'Alt', 'CapsLock', 'Tab', 'Meta'].includes(e.key)) return;
         
         if (!state.startTime) { startTimer(); const m = document.getElementById('start-message'); if (m) m.style.display = 'none'; }
         
-        if (e.key === 'Backspace' || state.userInput.length >= state.text.length) return;
+        if (state.userInput.length >= state.text.length) return;
+
+        // โหมด Stop-and-Delete ด้วยปุ่ม Backspace
+        if (e.key === 'Backspace') {
+            if (state.pendingWrongChar !== null) {
+                state.pendingWrongChar = null;
+                state.backspaceCount = (state.backspaceCount || 0) + 1;
+                state.errors = state.backspaceCount;
+                if (state.isSoundOn) playSound('backspace');
+                renderTypingArea();
+                highlightKey(state.text[state.userInput.length]);
+                updateStats();
+            }
+            return;
+        }
+
+        // หากมีตัวอักษรที่กดผิดค้างอยู่ ต้องกด Backspace ลบก่อนจึงจะพิมพ์ต่อได้
+        if (state.pendingWrongChar !== null) {
+            if (state.isSoundOn) playSound('error');
+            const cursor = document.querySelector('.cursor');
+            if (cursor) {
+                cursor.classList.add('char-error-flash');
+                setTimeout(() => cursor.classList.remove('char-error-flash'), 150);
+            }
+            highlightKey('backspace');
+            return;
+        }
+
+        if (!e.key || e.key.length !== 1) return;
 
         const typedChar = getVirtualChar(e.key);
         const currentChar = state.text[state.userInput.length];
         
         // แก้ไข: เพิ่ม e.key === currentChar เพื่อรองรับการพิมพ์ตัวเลขตรงๆ โดยไม่ผ่านการแปลงแป้นพิมพ์
         if (typedChar === currentChar || e.key === currentChar) {
-             if (state.isSoundOn) playSound(true);
-             state.userInput += currentChar; // แก้ไข: บันทึกค่าตามเป้าหมายจริง
+             if (state.isSoundOn) playSound(currentChar === ' ' ? 'space' : 'key');
+             state.userInput += currentChar; // บันทึกค่าตามเป้าหมายจริง
              renderTypingArea(); 
              highlightKey(state.text[state.userInput.length]);
              updateStats();
              if (state.userInput.length === state.text.length) finishLesson();
         } else {
-             if (state.isSoundOn) playSound(false);
-             state.errors++;
+             if (state.isSoundOn) playSound('error');
+             state.pendingWrongChar = typedChar;
+             renderTypingArea();
+             highlightKey('backspace');
              updateStats();
              
              const cursor = document.querySelector('.cursor');
              if(cursor) {
-                 cursor.classList.add('char-error-flash', 'bg-red-500');
-                 setTimeout(() => cursor.classList.remove('char-error-flash', 'bg-red-500'), 150);
+                 cursor.classList.add('char-error-flash');
+                 setTimeout(() => cursor.classList.remove('char-error-flash'), 150);
              }
              if(e.key !== typedChar) {
                  const alertEl = document.getElementById('lang-alert');
@@ -2001,9 +2052,10 @@
     function updateStats() {
         if (!state.startTime) return;
         const mins = (new Date() - state.startTime) / 60000;
+        const bsCount = state.backspaceCount || 0;
         document.getElementById('wpm').innerText = Math.round((state.userInput.length / 5) / (mins || 0.001)); 
-        document.getElementById('accuracy').innerText = (state.userInput.length + state.errors === 0 ? 100 : Math.round((state.userInput.length / (state.userInput.length + state.errors)) * 100)) + '%';
-        document.getElementById('error-count').innerText = state.errors;
+        document.getElementById('accuracy').innerText = (state.userInput.length + bsCount === 0 ? 100 : Math.round((state.userInput.length / (state.userInput.length + bsCount)) * 100)) + '%';
+        document.getElementById('error-count').innerText = bsCount;
         document.getElementById('char-left').innerText = Math.max(0, state.text.length - state.userInput.length);
     }
 
@@ -2017,8 +2069,10 @@
 
     function resetStats() {
         clearInterval(state.timerInterval); state.startTime = null; state.userInput = ''; state.errors = 0;
+        state.backspaceCount = 0; state.pendingWrongChar = null;
         document.getElementById('timer').innerText = '00:00'; document.getElementById('wpm').innerText = '0'; document.getElementById('accuracy').innerText = '100%';
         const m = document.getElementById('start-message'); if(m) m.style.display = 'flex';
+        const bsHint = document.getElementById('backspace-hint'); if(bsHint) bsHint.classList.add('hidden');
         document.getElementById('error-count').innerText = '0'; document.getElementById('progress-bar').style.width = '0%';
         clearKeyHighlights();
     }
@@ -2259,7 +2313,7 @@ function handleGameInput(e) { if (typeof Lettercraft !== 'undefined') Lettercraf
         clearKeyHighlights();
         if (!char) return;
         const langMap = state.lang === 'EN' ? charToKeyIdMapEN : charToKeyIdMapTH;
-        let keyId = langMap[char] || charToKeyIdMap[char];
+        let keyId = char === 'backspace' ? 'backspace' : (langMap[char] || charToKeyIdMap[char]);
         if (char === ' ') keyId = 'space';
         if (keyId) {
             let foundKeyDef = null;
@@ -2273,14 +2327,14 @@ function handleGameInput(e) { if (typeof Lettercraft !== 'undefined') Lettercraf
                 if (state.lang === 'TH' && foundKeyDef.th && foundKeyDef.th[1] === char) isShifted = true;
             }
             const fingerId = keyIdToFingerMap[keyId];
-            const activeClass = fingerClassMap[fingerId] || 'bg-indigo-600';
+            const activeClass = keyId === 'backspace' ? 'bg-rose-600' : (fingerClassMap[fingerId] || 'bg-indigo-600');
             const keyEl = document.querySelector(`[data-key="${keyId}"]`);
             
             if (keyEl) {
-                keyEl.classList.remove('bg-slate-800');
+                keyEl.classList.remove('bg-slate-800', 'bg-slate-700');
                 keyEl.classList.add(activeClass, 'key-active-anim');
                 
-                if (char !== ' ') {
+                if (char !== ' ' && keyId !== 'backspace') {
                     let spanId = '';
                     if (state.lang === 'EN') {
                         spanId = isShifted ? `label-${keyId}-en-shift` : `label-${keyId}-en`;
@@ -2305,7 +2359,7 @@ function handleGameInput(e) { if (typeof Lettercraft !== 'undefined') Lettercraf
     }
 
     function clearKeyHighlights() {
-        const allActiveClasses = ['active-pinky', 'active-ring', 'active-middle', 'active-index', 'active-thumb', 'key-active-anim'];
+        const allActiveClasses = ['active-pinky', 'active-ring', 'active-middle', 'active-index', 'active-thumb', 'key-active-anim', 'bg-rose-600', 'bg-indigo-600'];
         document.querySelectorAll('.key-active-anim').forEach(k => { 
             k.classList.remove(...allActiveClasses); 
             k.classList.add('bg-slate-800'); 
@@ -2313,37 +2367,90 @@ function handleGameInput(e) { if (typeof Lettercraft !== 'undefined') Lettercraf
         document.querySelectorAll('.target-char').forEach(el => el.classList.remove('target-char'));
         document.querySelectorAll('.finger-active').forEach(f => f.classList.remove('finger-active'));
         
-        document.querySelectorAll('[data-key*="shift"]').forEach(s => {
-             s.classList.remove('key-active-anim', ...allActiveClasses);
+        document.querySelectorAll('[data-key*="shift"], [data-key="backspace"]').forEach(s => {
+             s.classList.remove('bg-slate-800', 'key-active-anim', ...allActiveClasses);
              s.classList.add('bg-slate-700');
         });
     }
 
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playSound(success) {
-        if (!state.isSoundOn) return;
-        if (!audioCtx || audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        
-        if (success) { 
-            osc.type = 'triangle'; 
-            osc.frequency.setValueAtTime(600, audioCtx.currentTime); 
-            osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.05); 
-            gain.gain.setValueAtTime(0.1, audioCtx.currentTime); 
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
-        } else { 
-            osc.type = 'sawtooth'; 
-            osc.frequency.setValueAtTime(150, audioCtx.currentTime); 
-            osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.1); 
-            gain.gain.setValueAtTime(0.1, audioCtx.currentTime); 
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+    let mechNoiseBuffer = null;
+    function getMechNoiseBuffer() {
+        if (mechNoiseBuffer || !audioCtx) return mechNoiseBuffer;
+        const length = Math.floor(audioCtx.sampleRate * 0.032);
+        const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.22));
         }
-        
-        osc.start(); 
-        osc.stop(audioCtx.currentTime + 0.1);
+        mechNoiseBuffer = buffer;
+        return mechNoiseBuffer;
+    }
+
+    function playSound(type = 'key') {
+        if (!state.isSoundOn || !audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const mode = (type === true) ? 'key' : (type === false ? 'error' : type);
+
+        if (mode === 'error') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.linearRampToValueAtTime(105, now + 0.09);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.095);
+            return;
+        }
+
+        // Tactile Mechanical Switch Synthesis (Zero-lag, pre-cached noise click + thock body)
+        const pitchVar = 0.96 + Math.random() * 0.08;
+        const isSpace = mode === 'space';
+        const isBackspace = mode === 'backspace';
+
+        // 1. Crisp mechanical click transient (bandpass-filtered noise burst)
+        const noiseBuf = getMechNoiseBuffer();
+        if (noiseBuf) {
+            const src = audioCtx.createBufferSource();
+            src.buffer = noiseBuf;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime((isSpace ? 1550 : isBackspace ? 1950 : 2450) * pitchVar, now);
+            filter.Q.setValueAtTime(1.8, now);
+
+            const clickGain = audioCtx.createGain();
+            clickGain.gain.setValueAtTime(isSpace ? 0.22 : 0.26, now);
+            clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+
+            src.connect(filter);
+            filter.connect(clickGain);
+            clickGain.connect(audioCtx.destination);
+            src.start(now);
+            src.stop(now + 0.028);
+        }
+
+        // 2. Warm low-mid bottom-out "thock" body
+        const bodyOsc = audioCtx.createOscillator();
+        const bodyGain = audioCtx.createGain();
+        bodyOsc.type = 'triangle';
+        const startFreq = (isSpace ? 115 : isBackspace ? 135 : 175) * pitchVar;
+        const endFreq = isSpace ? 52 : isBackspace ? 62 : 78;
+        const dur = isSpace ? 0.048 : isBackspace ? 0.04 : 0.032;
+
+        bodyOsc.frequency.setValueAtTime(startFreq, now);
+        bodyOsc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+        bodyGain.gain.setValueAtTime(isSpace ? 0.24 : 0.18, now);
+        bodyGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        bodyOsc.connect(bodyGain);
+        bodyGain.connect(audioCtx.destination);
+        bodyOsc.start(now);
+        bodyOsc.stop(now + dur + 0.005);
     }
     
     function toggleSound() {
