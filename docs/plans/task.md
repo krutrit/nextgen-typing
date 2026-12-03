@@ -38,3 +38,6 @@
 | Task 31: TDD GREEN - Fix grade target resolution, remote sync, delete bug, and unify Admin settings UI | Completed | Added normalizeGrade, fixed onDataLoaded/deleteCurrentGradeTarget, unified Admin Settings card |
 | Task 32: TDD GREEN - Remove 1234 admin password and hints | Completed | performAdminLogin restricted strictly to 'admin'; all 1234 hints removed |
 | Task 33: Full test suite verification & GitHub Pages deployment | Completed | All 99/99 tests pass; build check clean; deployed to GitHub Pages |
+| Task 34: TDD RED - Add tests for Top Bar auto-versioning, target grade label, and GAS sync warning | Completed | All 3 new RED tests verified failing before implementation |
+| Task 35: TDD GREEN - Implement Top Bar version badge, GitHub Actions auto-stamp, sidebar grade label, and GAS sync warning | Completed | index.html and .github/workflows/pages.yml updated cleanly |
+| Task 36: Full verification & GitHub Pages deployment | Completed | All 102/102 tests pass; build check clean; deployed with auto-versioning |

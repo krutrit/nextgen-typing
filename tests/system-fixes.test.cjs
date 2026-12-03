@@ -100,8 +100,8 @@ test('onDataLoaded refreshes resolved grade target for logged-in user and delete
   const onDataMatch = src.match(/function onDataLoaded[\s\S]*?^    \}/m);
   assert.ok(onDataMatch, 'onDataLoaded must exist');
   assert.ok(
-    onDataMatch[0].includes('getTargetLengthForUser('),
-    'onDataLoaded must update target-display using getTargetLengthForUser rather than raw global targetLength'
+    onDataMatch[0].includes('getTargetLengthForUser(') || onDataMatch[0].includes('updateTargetDisplayUI('),
+    'onDataLoaded must update target-display using getTargetLengthForUser / updateTargetDisplayUI rather than raw global targetLength'
   );
 
   const delMatch = src.match(/function deleteCurrentGradeTarget[\s\S]*?^    \}/m);
@@ -123,4 +123,28 @@ test('Admin settings consolidates global and grade target settings without dupli
     false,
     'Grade targets must be integrated inside the unified Settings card instead of a duplicate separate card'
   );
+});
+
+test('Top bar displays app version badge and GitHub Pages workflow auto-stamps version on deploy', () => {
+  const src = fs.readFileSync(indexPath, 'utf-8');
+  assert.ok(src.includes('id="app-version"'), 'index.html header must contain id="app-version" badge');
+  assert.ok(src.includes('__APP_VERSION__') || /id="app-version"[^>]*>v/.test(src), 'app-version badge must show version format');
+
+  const wfPath = path.join(__dirname, '../.github/workflows/pages.yml');
+  const wfSrc = fs.readFileSync(wfPath, 'utf-8');
+  assert.ok(wfSrc.includes('github.run_number'), 'pages.yml must use github.run_number to auto-increment version on deploy');
+  assert.ok(wfSrc.includes('app-version'), 'pages.yml must stamp the version into index.html');
+});
+
+test('Sidebar target display shows active grade label and syncs cached classroom settings on save', () => {
+  const src = fs.readFileSync(indexPath, 'utf-8');
+  assert.ok(src.includes('id="target-label"'), 'Sidebar must contain id="target-label" to show active grade/default');
+  assert.ok(src.includes('function updateTargetDisplayUI'), 'index.html must define updateTargetDisplayUI()');
+  assert.ok(src.includes('function syncClassroomCache'), 'index.html must define syncClassroomCache() to keep ngt_cached_classroom updated');
+});
+
+test('Admin panel detects and warns if remote Google Apps Script does not return gradeTargets', () => {
+  const src = fs.readFileSync(indexPath, 'utf-8');
+  assert.ok(src.includes('id="admin-grade-sync-warning"'), 'Admin panel must include id="admin-grade-sync-warning" banner');
+  assert.ok(src.includes('serverSupportsGradeTargets'), 'index.html must track serverSupportsGradeTargets from remote getData response');
 });

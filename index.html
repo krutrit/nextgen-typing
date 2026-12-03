@@ -106,7 +106,10 @@
     <header class="h-14 bg-slate-800 border-b border-slate-700 flex items-center justify-between px-4 shadow-md z-10 shrink-0">
         <div class="flex items-center gap-3">
             <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center font-bold text-white text-lg shadow-lg">N</div>
-            <h1 class="text-lg font-bold tracking-tight text-white hidden sm:block">NextGen Typing by Krutrit yu 9</h1>
+            <div class="flex items-center gap-2">
+                <h1 class="text-lg font-bold tracking-tight text-white hidden sm:block">NextGen Typing by Krutrit yu 9</h1>
+                <span id="app-version" class="text-[10px] font-mono font-semibold text-indigo-300 bg-indigo-950/80 border border-indigo-500/30 px-2 py-0.5 rounded-full select-all" title="เวอร์ชันโปรแกรม (อัปเดตอัตโนมัติเมื่อ Deploy)">v1.0-local</span>
+            </div>
         </div>
         
         <div class="flex items-center gap-3">
@@ -150,7 +153,7 @@
             <div class="p-4 border-b border-slate-700 bg-slate-800/80">
                 <h2 class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-1">หลักสูตรการพิมพ์</h2>
                 <div class="flex justify-between items-center">
-                    <p class="text-[10px] text-slate-500">เป้าหมาย:</p>
+                    <p id="target-label" class="text-[10px] text-slate-500">เป้าหมาย:</p>
                     <span class="text-xs font-mono bg-slate-700 px-2 py-0.5 rounded text-slate-300"><span id="target-display">...</span> chars</span>
                 </div>
             </div>
@@ -314,6 +317,10 @@
                                 <h4 class="text-base font-bold text-amber-400 flex items-center gap-2">🎯 กำหนดจำนวนตัวอักษรแยกตามระดับชั้น</h4>
                                 <p class="text-xs text-slate-400 mt-1">เลือกระดับชั้นเพื่อกำหนดจำนวนตัวอักษรเฉพาะชั้น และปรับแต่งรายบทได้ (ชั้นที่มีจุดสีเขียว = ตั้งค่าเฉพาะแล้ว)</p>
                             </div>
+                        </div>
+
+                        <div id="admin-grade-sync-warning" class="hidden mb-4 p-3 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-200 text-xs leading-relaxed">
+                            ⚠️ <strong>แจ้งเตือนการซิงก์ Google Sheets:</strong> เซิร์ฟเวอร์ Google Apps Script ที่ใช้งานอยู่ยังเป็นเวอร์ชันเก่า (ยังไม่รองรับการเก็บค่าแยกตามระดับชั้น) — ค่าที่บันทึกจะทำงานเฉพาะเครื่องนี้เท่านั้น หากต้องการให้ซิงก์ไปทุกเครื่องนักเรียน กรุณาอัปเดตโค้ด <code>code.gs</code> แล้วกด <strong>Deploy &gt; Manage deployments &gt; แก้ไข &gt; New version &gt; Deploy</strong>
                         </div>
 
                         <!-- Grade Pills Selector -->
@@ -816,6 +823,7 @@
         currentUser: null,
         userSettings: { targetLength: 1000, enableMinigame: true },
         isDataLoaded: false,
+        serverSupportsGradeTargets: null,
         // Game State (Lettercraft Adventure)
         isGameMode: false,
         displayIndex: 0
@@ -925,6 +933,9 @@
         const remoteGT = (data && data.settings && data.settings.gradeTargets && typeof data.settings.gradeTargets === 'object')
             ? data.settings.gradeTargets
             : null;
+        if (isRemote && data && data.settings) {
+            state.serverSupportsGradeTargets = Object.prototype.hasOwnProperty.call(data.settings, 'gradeTargets');
+        }
         if (remoteGT && Object.keys(remoteGT).length > 0) {
             mockData.settings.gradeTargets = remoteGT;
             try { localStorage.setItem('ngt_gradeTargets', JSON.stringify(remoteGT)); } catch (_) {}
@@ -945,8 +956,7 @@
         }
 
         state.userSettings = mockData.settings;
-        const targetDisplay = document.getElementById('target-display');
-        if (targetDisplay) targetDisplay.innerText = getTargetLengthForUser(state.currentUser, state.lessonIndex);
+        updateTargetDisplayUI();
 
         // ซ่อน Loading overlay เมื่อข้อมูลพร้อม
         const overlay = document.getElementById('loading-overlay');
@@ -1206,7 +1216,43 @@
         return Array.from(set).sort((a, b) => a.localeCompare(b, 'th', { numeric: true }));
     }
 
+    function syncClassroomCache() {
+        try {
+            if (mockData && mockData.users && mockData.users.length > 3) {
+                localStorage.setItem('ngt_cached_classroom', JSON.stringify({
+                    users: mockData.users,
+                    settings: mockData.settings,
+                    progress: mockData.progress
+                }));
+            }
+        } catch (_) {}
+    }
+
+    function updateTargetDisplayUI() {
+        const targetDisplay = document.getElementById('target-display');
+        const resolvedLen = getTargetLengthForUser(state.currentUser, state.lessonIndex);
+        if (targetDisplay) targetDisplay.innerText = resolvedLen;
+
+        const targetLabel = document.getElementById('target-label');
+        if (targetLabel) {
+            const grade = getStudentGrade(state.currentUser);
+            const gt = state.userSettings && state.userSettings.gradeTargets;
+            const hasGradeRule = Boolean(
+                grade && gt && (gt[grade] || Object.keys(gt).some(k => normalizeGrade(k) === grade))
+            );
+            targetLabel.innerText = hasGradeRule ? `เป้าหมาย (${grade}):` : 'เป้าหมาย (ค่ากลาง):';
+        }
+    }
+
     function renderGradeTargetsAdmin() {
+        const syncWarn = document.getElementById('admin-grade-sync-warning');
+        if (syncWarn) {
+            if (state.serverSupportsGradeTargets === false) {
+                syncWarn.classList.remove('hidden');
+            } else {
+                syncWarn.classList.add('hidden');
+            }
+        }
         const pillsContainer = document.getElementById('admin-grade-pills');
         if (!pillsContainer) return;
 
@@ -1309,6 +1355,7 @@
             delete state.userSettings.gradeTargets[adminActiveGrade];
             mockData.settings.gradeTargets = state.userSettings.gradeTargets;
             localStorage.setItem('ngt_gradeTargets', JSON.stringify(state.userSettings.gradeTargets));
+            syncClassroomCache();
             const payload = {
                 targetLength: state.userSettings.targetLength,
                 enableMinigame: state.userSettings.enableMinigame,
@@ -1348,6 +1395,7 @@
         mockData.settings.gradeTargets = state.userSettings.gradeTargets;
 
         localStorage.setItem('ngt_gradeTargets', JSON.stringify(state.userSettings.gradeTargets));
+        syncClassroomCache();
 
         if (typeof google !== 'undefined' && google.script) {
             google.script.run.saveSettings({
@@ -1657,9 +1705,9 @@
         mockData.settings.enableMinigame = enableGame;
         localStorage.setItem('ngt_enableMinigame', enableGame);
         localStorage.setItem('ngt_gradeTargets', JSON.stringify(state.userSettings.gradeTargets || {}));
+        syncClassroomCache();
 
-        const targetDisplayEl = document.getElementById('target-display');
-        if (targetDisplayEl) targetDisplayEl.innerText = getTargetLengthForUser(state.currentUser, state.lessonIndex);
+        updateTargetDisplayUI();
         renderGradeTargetsAdmin();
         if (typeof google !== 'undefined' && google.script) {
             google.script.run.saveSettings({ targetLength: len, enableMinigame: enableGame, gradeTargets: state.userSettings.gradeTargets || {} });
@@ -1788,6 +1836,7 @@
         }
         const targetDisplay = document.getElementById('target-display');
         if (targetDisplay) targetDisplay.innerText = getTargetLengthForUser(state.currentUser, state.lessonIndex);
+        updateTargetDisplayUI();
         const lesson = curriculum[state.lang][index];
         const numEl = document.getElementById('current-lesson-num-mobile');
         if (numEl) {
