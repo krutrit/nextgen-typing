@@ -6,13 +6,16 @@ const path = require('node:path');
 const indexSrc = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf-8');
 
 test('getStudentGrade extracts grade level correctly from various username patterns', () => {
-  const fnMatch = indexSrc.match(/function getStudentGrade\s*\([^)]*\)\s*\{[\s\S]*?\n\s*\}/);
+  const fnMatch = indexSrc.match(/function getStudentGrade[\s\S]*?^    \}/m);
   assert.ok(fnMatch, 'index.html must define getStudentGrade function');
   
-  const parseRoomMatch = indexSrc.match(/function parseRoom\s*\([^)]*\)\s*\{[\s\S]*?\n\s*\}/);
+  const parseRoomMatch = indexSrc.match(/function parseRoom[\s\S]*?^    \}/m);
   assert.ok(parseRoomMatch, 'index.html must define parseRoom function');
 
-  const getStudentGrade = new Function('username', parseRoomMatch[0] + '\n' + fnMatch[0] + '\nreturn getStudentGrade(username);');
+  const normalizeMatch = indexSrc.match(/function normalizeGrade[\s\S]*?^    \}/m);
+  const normalizeCode = normalizeMatch ? normalizeMatch[0] : '';
+
+  const getStudentGrade = new Function('username', parseRoomMatch[0] + '\n' + normalizeCode + '\n' + fnMatch[0] + '\nreturn getStudentGrade(username);');
   
   assert.equal(getStudentGrade('[ป.3/1] สมชาย เก่งกาจ'), 'ป.3');
   assert.equal(getStudentGrade('[ป.3/2] สุดา สดใส'), 'ป.3');
@@ -28,10 +31,12 @@ test('getTargetLengthForUser resolves override > grade base > global fallback', 
   
   const gradeFnMatch = indexSrc.match(/function getStudentGrade[\s\S]*?^    \}/m);
   const parseRoomMatch = indexSrc.match(/function parseRoom[\s\S]*?^    \}/m);
+  const normalizeMatch = indexSrc.match(/function normalizeGrade[\s\S]*?^    \}/m);
+  const normalizeCode = normalizeMatch ? normalizeMatch[0] : '';
   
   const getTargetLengthForUser = new Function(
     'username', 'lessonIndex', 'settings',
-    parseRoomMatch[0] + '\n' + gradeFnMatch[0] + '\n' + fnMatch[0] + '\nreturn getTargetLengthForUser(username, lessonIndex, settings);'
+    parseRoomMatch[0] + '\n' + normalizeCode + '\n' + gradeFnMatch[0] + '\n' + fnMatch[0] + '\nreturn getTargetLengthForUser(username, lessonIndex, settings);'
   );
   
   const settings = {

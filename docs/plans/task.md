@@ -33,3 +33,8 @@
 | Task 26: Google Apps Script & localStorage persistence | Completed | code.gs saveSettings/getSettings and localStorage cache updated |
 | Task 27: Admin UI Panel for Grade-Level & Per-Lesson Target Configuration | Completed | Grade pills, base length, and per-lesson inputs added to Admin Modal |
 | Task 28: End-to-End System Verification & Deployment | Completed | All 93/93 tests pass; pushed to origin/main |
+| Task 29: TDD RED - Write failing tests for EN keyboard sync, grade target normalization, unified admin menu, and admin-only password | Completed | All 6 RED tests verified failing for exact root causes |
+| Task 30: TDD GREEN - Fix EN keyboard rendering, highlight maps, and getVirtualChar | Completed | Added renderKeyboard sync, TH/EN key maps, and ASCII-safe getVirtualChar |
+| Task 31: TDD GREEN - Fix grade target resolution, remote sync, delete bug, and unify Admin settings UI | Completed | Added normalizeGrade, fixed onDataLoaded/deleteCurrentGradeTarget, unified Admin Settings card |
+| Task 32: TDD GREEN - Remove 1234 admin password and hints | Completed | performAdminLogin restricted strictly to 'admin'; all 1234 hints removed |
+| Task 33: Full test suite verification & GitHub Pages deployment | Completed | All 99/99 tests pass; build check clean; deployed to GitHub Pages |

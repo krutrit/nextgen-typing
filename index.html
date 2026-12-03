@@ -273,89 +273,92 @@
             </div>
             
             <div class="flex flex-col gap-8">
-                <!-- Settings Section -->
-                <div class="bg-slate-900/50 rounded-xl p-6 border border-slate-700">
-                    <h3 class="text-lg font-bold text-indigo-400 mb-4 flex items-center gap-2">⚙️ ตั้งค่าระบบ</h3>
-                    <div class="flex flex-col gap-5 sm:max-w-xl">
-                        <div>
-                            <label class="text-slate-300 text-sm block mb-2 font-medium">จำนวนตัวอักษรเป้าหมายต่อบทเรียน:</label>
-                            <input type="number" id="admin-target-length" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2.5 text-white text-center focus:ring-2 focus:ring-indigo-500 outline-none" value="1000">
-                        </div>
-
-                        <!-- Toggle Switch: Enable/Disable Minigame -->
-                        <div class="flex items-center justify-between p-4 bg-slate-800/80 rounded-xl border border-slate-700">
-                            <div class="pr-4">
-                                <p class="text-sm font-bold text-white flex items-center gap-2">
-                                    <span>🎮</span> มินิเกมท้ายบทเรียน
-                                </p>
-                                <p class="text-xs text-emerald-400 mt-1 transition-colors" id="admin-minigame-status-desc">
-                                    เปิดให้นักเรียนเล่นเกมท้ายบทเรียนเมื่อพิมพ์ผ่านเกณฑ์ (ความแม่นยำ 80% ขึ้นไป)
-                                </p>
-                            </div>
-                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                                <input type="checkbox" id="admin-toggle-minigame" class="sr-only peer" checked onchange="updateMinigameToggleUI()">
-                                <div class="w-12 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500 shadow-inner"></div>
-                            </label>
-                        </div>
-
-                        <div>
-                            <button onclick="saveAdminSettings()" class="bg-green-600 hover:bg-green-500 text-white px-6 py-2.5 rounded-lg text-sm shadow-lg font-medium whitespace-nowrap transition-transform hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer">
-                                <span>💾</span> บันทึกการตั้งค่า
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Grade Targets Section -->
-                <div id="admin-grade-targets-container" class="bg-slate-900/50 rounded-xl p-6 border border-slate-700">
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                        <div>
-                            <h3 class="text-lg font-bold text-amber-400 flex items-center gap-2">🎯 กำหนดจำนวนตัวอักษรเป้าหมายแยกตามระดับชั้น</h3>
-                            <p class="text-xs text-slate-400 mt-1">กำหนดจำนวนตัวอักษรเริ่มต้นของแต่ละชั้น และสามารถระบุแยกเฉพาะบทเรียนได้ (ปล่อยว่าง = ใช้ค่าตั้งต้นของชั้น)</p>
-                        </div>
-                    </div>
-
-                    <!-- Grade Pills Selector -->
-                    <div class="flex flex-wrap items-center gap-2 mb-4 p-3 bg-slate-800/60 rounded-xl border border-slate-700/60">
-                        <span class="text-xs text-slate-400 font-bold mr-1">เลือกระดับชั้น:</span>
-                        <div id="admin-grade-pills" class="flex flex-wrap gap-2"></div>
-                        <button type="button" onclick="promptAddGradeTarget()" class="text-xs text-amber-400 hover:text-amber-300 bg-amber-950/40 hover:bg-amber-900/50 px-3 py-1.5 rounded-lg border border-amber-500/30 transition flex items-center gap-1 font-bold cursor-pointer">+ เพิ่มระดับชั้น</button>
-                    </div>
-
-                    <!-- Active Grade Config Card -->
-                    <div id="admin-grade-config-card" class="bg-slate-800/70 p-5 rounded-xl border border-slate-700 space-y-4">
-                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-700">
+                <!-- Unified Settings & Grade Targets Section -->
+                <div class="bg-slate-900/50 rounded-xl p-6 border border-slate-700 space-y-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-indigo-400 mb-4 flex items-center gap-2">⚙️ ตั้งค่าระบบและจำนวนตัวอักษร</h3>
+                        <div class="flex flex-col gap-5 sm:max-w-xl">
                             <div>
-                                <h4 class="text-sm font-bold text-white flex items-center gap-2">
-                                    <span>🏷️</span> ระดับชั้น: <span id="admin-current-grade-label" class="text-amber-400 font-extrabold text-base">...</span>
-                                </h4>
-                                <p class="text-xs text-slate-400 mt-0.5">จำนวนตัวอักษรตั้งต้นที่นักเรียนในชั้นนี้ต้องพิมพ์ในทุกบทเรียน</p>
+                                <label class="text-slate-300 text-sm block mb-1 font-medium">จำนวนตัวอักษรเริ่มต้นกลาง (สำหรับ Guest หรือชั้นที่ยังไม่กำหนดเฉพาะ):</label>
+                                <input type="number" id="admin-target-length" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2.5 text-white text-center focus:ring-2 focus:ring-indigo-500 outline-none" value="1000">
                             </div>
-                            <div class="flex items-center gap-2">
-                                <label class="text-xs text-slate-300 font-medium">ค่าตั้งต้น (ทุกบท):</label>
-                                <input type="number" id="admin-grade-base-input" min="10" max="5000" class="w-28 bg-slate-900 border border-slate-600 rounded-lg px-3 py-1.5 text-white text-center font-bold text-sm focus:ring-2 focus:ring-amber-500 outline-none" placeholder="เช่น 150">
-                                <span class="text-xs text-slate-400">ตัว</span>
+
+                            <!-- Toggle Switch: Enable/Disable Minigame -->
+                            <div class="flex items-center justify-between p-4 bg-slate-800/80 rounded-xl border border-slate-700">
+                                <div class="pr-4">
+                                    <p class="text-sm font-bold text-white flex items-center gap-2">
+                                        <span>🎮</span> มินิเกมท้ายบทเรียน
+                                    </p>
+                                    <p class="text-xs text-emerald-400 mt-1 transition-colors" id="admin-minigame-status-desc">
+                                        เปิดให้นักเรียนเล่นเกมท้ายบทเรียนเมื่อพิมพ์ผ่านเกณฑ์ (ความแม่นยำ 80% ขึ้นไป)
+                                    </p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                                    <input type="checkbox" id="admin-toggle-minigame" class="sr-only peer" checked onchange="updateMinigameToggleUI()">
+                                    <div class="w-12 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500 shadow-inner"></div>
+                                </label>
+                            </div>
+
+                            <div>
+                                <button onclick="saveAdminSettings()" class="bg-green-600 hover:bg-green-500 text-white px-6 py-2.5 rounded-lg text-sm shadow-lg font-medium whitespace-nowrap transition-transform hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer">
+                                    <span>💾</span> บันทึกการตั้งค่าหลัก
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grade Targets Sub-section (Integrated) -->
+                    <div id="admin-grade-targets-container" class="pt-6 border-t border-slate-700/80">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h4 class="text-base font-bold text-amber-400 flex items-center gap-2">🎯 กำหนดจำนวนตัวอักษรแยกตามระดับชั้น</h4>
+                                <p class="text-xs text-slate-400 mt-1">เลือกระดับชั้นเพื่อกำหนดจำนวนตัวอักษรเฉพาะชั้น และปรับแต่งรายบทได้ (ชั้นที่มีจุดสีเขียว = ตั้งค่าเฉพาะแล้ว)</p>
                             </div>
                         </div>
 
-                        <!-- Per-Lesson Override Accordion -->
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                                    <span>⚙️</span> กำหนดเฉพาะบทเรียน (ทางเลือก - หากปล่อยว่างจะใช้ค่าตั้งต้นด้านบน):
-                                </span>
-                                <button type="button" id="admin-toggle-lessons-btn" onclick="toggleGradeLessonsPanel()" class="text-xs text-indigo-400 hover:text-indigo-300 transition cursor-pointer">▼ แสดงบทเรียนทั้งหมด</button>
-                            </div>
-                            <div id="admin-grade-lessons-panel" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 p-3 bg-slate-900/60 rounded-xl border border-slate-700/50 max-h-80 overflow-y-auto custom-scroll">
-                                <!-- 20 Lesson Inputs generated dynamically -->
-                            </div>
+                        <!-- Grade Pills Selector -->
+                        <div class="flex flex-wrap items-center gap-2 mb-4 p-3 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                            <span class="text-xs text-slate-400 font-bold mr-1">เลือกระดับชั้น:</span>
+                            <div id="admin-grade-pills" class="flex flex-wrap gap-2"></div>
+                            <button type="button" onclick="promptAddGradeTarget()" class="text-xs text-amber-400 hover:text-amber-300 bg-amber-950/40 hover:bg-amber-900/50 px-3 py-1.5 rounded-lg border border-amber-500/30 transition flex items-center gap-1 font-bold cursor-pointer">+ เพิ่มระดับชั้น</button>
                         </div>
 
-                        <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
-                            <button type="button" onclick="saveGradeTargetsAdmin()" class="bg-amber-600 hover:bg-amber-500 text-white px-6 py-2 rounded-lg text-sm shadow-lg font-bold whitespace-nowrap transition-transform hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer">
-                                <span>💾</span> บันทึกการตั้งค่าระดับชั้นนี้
-                            </button>
-                            <button type="button" onclick="deleteCurrentGradeTarget()" class="text-xs text-red-400 hover:text-red-300 hover:bg-red-950/30 px-3 py-1.5 rounded-lg border border-red-500/20 transition cursor-pointer">ลบการตั้งค่าชั้นนี้</button>
+                        <!-- Active Grade Config Card -->
+                        <div id="admin-grade-config-card" class="bg-slate-800/70 p-5 rounded-xl border border-slate-700 space-y-4">
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-700">
+                                <div>
+                                    <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                                        <span>🏷️</span> ระดับชั้น: <span id="admin-current-grade-label" class="text-amber-400 font-extrabold text-base">...</span>
+                                        <span id="admin-current-grade-status" class="text-[11px] font-normal px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">...</span>
+                                    </h4>
+                                    <p class="text-xs text-slate-400 mt-0.5">จำนวนตัวอักษรตั้งต้นที่นักเรียนในชั้นนี้ต้องพิมพ์ในทุกบทเรียน</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-xs text-slate-300 font-medium">ค่าตั้งต้น (ทุกบท):</label>
+                                    <input type="number" id="admin-grade-base-input" min="10" max="5000" class="w-28 bg-slate-900 border border-slate-600 rounded-lg px-3 py-1.5 text-white text-center font-bold text-sm focus:ring-2 focus:ring-amber-500 outline-none" placeholder="เช่น 150">
+                                    <span class="text-xs text-slate-400">ตัว</span>
+                                </div>
+                            </div>
+
+                            <!-- Per-Lesson Override Accordion -->
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                                        <span>⚙️</span> กำหนดเฉพาะบทเรียน (ทางเลือก - หากปล่อยว่างจะใช้ค่าตั้งต้นด้านบน):
+                                    </span>
+                                    <button type="button" id="admin-toggle-lessons-btn" onclick="toggleGradeLessonsPanel()" class="text-xs text-indigo-400 hover:text-indigo-300 transition cursor-pointer">▼ แสดงบทเรียนทั้งหมด</button>
+                                </div>
+                                <div id="admin-grade-lessons-panel" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 p-3 bg-slate-900/60 rounded-xl border border-slate-700/50 max-h-80 overflow-y-auto custom-scroll">
+                                    <!-- 20 Lesson Inputs generated dynamically -->
+                                </div>
+                            </div>
+
+                            <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                                <button type="button" onclick="saveGradeTargetsAdmin()" class="bg-amber-600 hover:bg-amber-500 text-white px-6 py-2 rounded-lg text-sm shadow-lg font-bold whitespace-nowrap transition-transform hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer">
+                                    <span>💾</span> บันทึกการตั้งค่าระดับชั้นนี้
+                                </button>
+                                <button type="button" onclick="deleteCurrentGradeTarget()" class="text-xs text-red-400 hover:text-red-300 hover:bg-red-950/30 px-3 py-1.5 rounded-lg border border-red-500/20 transition cursor-pointer">ลบการตั้งค่าชั้นนี้ (กลับไปใช้ค่ากลาง)</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -531,7 +534,7 @@
                 <p class="text-slate-400 mb-4 text-sm">กรุณากรอกรหัสผ่านผู้ดูแลระบบ</p>
                 <div class="mb-4">
                     <!-- Added onkeydown to trigger login on Enter -->
-                    <input type="password" id="admin-password" placeholder="รหัสผ่าน (เช่น 1234)" class="w-full bg-slate-900 border border-slate-600 text-white text-lg rounded-xl p-3 focus:ring-2 focus:ring-red-500 focus:outline-none placeholder-slate-500" onkeydown="if(event.key === 'Enter') performAdminLogin()">
+                    <input type="password" id="admin-password" placeholder="กรอกรหัสผ่านผู้ดูแลระบบ" class="w-full bg-slate-900 border border-slate-600 text-white text-lg rounded-xl p-3 focus:ring-2 focus:ring-red-500 focus:outline-none placeholder-slate-500" onkeydown="if(event.key === 'Enter') performAdminLogin()">
                 </div>
                 <button type="button" onclick="performAdminLogin()" class="w-full py-3 bg-red-600 hover:bg-red-500 text-white rounded-xl font-bold text-lg transition shadow-lg border border-red-700">เข้าสู่ระบบ Admin</button>
                 <div class="mt-6 pt-4 border-t border-slate-700">
@@ -688,6 +691,8 @@
     ];
 
     const charToKeyIdMap = {};
+    const charToKeyIdMapTH = {};
+    const charToKeyIdMapEN = {};
     const keyIdToFingerMap = {};
     const enToThMap = {};
     const thToEnMap = {};
@@ -695,11 +700,17 @@
     keyboardLayout.forEach(row => {
         row.forEach(key => {
             if (key.type === 'special' || key.type === 'space') {
-                if(key.id) charToKeyIdMap[key.id.toLowerCase()] = key.id;
+                if(key.id) {
+                    charToKeyIdMap[key.id.toLowerCase()] = key.id;
+                    charToKeyIdMapTH[key.id.toLowerCase()] = key.id;
+                    charToKeyIdMapEN[key.id.toLowerCase()] = key.id;
+                }
             } else {
                 const mainKey = key.en[0].toLowerCase();
                 const chars = (key.en + (key.th || '')).split('');
                 chars.forEach(c => { charToKeyIdMap[c] = mainKey; });
+                key.en.split('').forEach(c => { charToKeyIdMapEN[c] = mainKey; });
+                (key.th || '').split('').forEach(c => { charToKeyIdMapTH[c] = mainKey; });
                 enToThMap[key.en[0]] = key.th[0]; thToEnMap[key.th[0]] = key.en[0];
                 if(key.en[1] && key.th[1]) { enToThMap[key.en[1]] = key.th[1]; thToEnMap[key.th[1]] = key.en[1]; }
             }
@@ -732,25 +743,42 @@
         return { room: null, name: username };
     }
 
+    function normalizeGrade(raw) {
+        if (!raw) return null;
+        let g = String(raw).trim().replace(/^(?:ชั้น|ห้อง)\s*/, '');
+        g = g.replace(/\s+/g, '');
+        g = g.replace(/^([ปมอ])(\d)/, '$1.$2');
+        return g || null;
+    }
+
     function getStudentGrade(username) {
         const { room } = parseRoom(username);
         if (!room) return null;
-        return room.split('/')[0].trim();
+        const basePart = room.split(/[\/\-]/)[0].trim();
+        return normalizeGrade(basePart);
     }
 
     function getTargetLengthForUser(username, lessonIndex, customSettings = null) {
         const s = customSettings || (typeof state !== 'undefined' ? state.userSettings : null);
-        const globalDefault = (s && s.targetLength) || 1000;
+        const globalDefault = Number(s && s.targetLength) || 1000;
         if (!username) return globalDefault;
         const grade = getStudentGrade(username);
         const gt = s && s.gradeTargets;
-        if (grade && gt && gt[grade]) {
-            const gradeConf = gt[grade];
-            if (gradeConf.lessons && typeof gradeConf.lessons[lessonIndex] === 'number' && gradeConf.lessons[lessonIndex] > 0) {
-                return gradeConf.lessons[lessonIndex];
+        if (grade && gt) {
+            let gradeConf = gt[grade];
+            if (!gradeConf) {
+                const matchedKey = Object.keys(gt).find(k => normalizeGrade(k) === grade);
+                if (matchedKey) gradeConf = gt[matchedKey];
             }
-            if (typeof gradeConf.base === 'number' && gradeConf.base > 0) {
-                return gradeConf.base;
+            if (gradeConf) {
+                const lessonVal = gradeConf.lessons ? Number(gradeConf.lessons[lessonIndex]) : NaN;
+                if (Number.isFinite(lessonVal) && lessonVal > 0) {
+                    return lessonVal;
+                }
+                const baseVal = Number(gradeConf.base);
+                if (Number.isFinite(baseVal) && baseVal > 0) {
+                    return baseVal;
+                }
             }
         }
         return globalDefault;
@@ -890,12 +918,20 @@
         }
 
         const localGradeTargets = localStorage.getItem('ngt_gradeTargets');
-        if (data && data.settings && data.settings.gradeTargets) {
-            mockData.settings.gradeTargets = data.settings.gradeTargets;
-        } else if (localGradeTargets) {
-            try { mockData.settings.gradeTargets = JSON.parse(localGradeTargets); } catch (_) { mockData.settings.gradeTargets = {}; }
+        let parsedLocalGT = null;
+        if (localGradeTargets) {
+            try { parsedLocalGT = JSON.parse(localGradeTargets); } catch (_) { parsedLocalGT = null; }
+        }
+        const remoteGT = (data && data.settings && data.settings.gradeTargets && typeof data.settings.gradeTargets === 'object')
+            ? data.settings.gradeTargets
+            : null;
+        if (remoteGT && Object.keys(remoteGT).length > 0) {
+            mockData.settings.gradeTargets = remoteGT;
+            try { localStorage.setItem('ngt_gradeTargets', JSON.stringify(remoteGT)); } catch (_) {}
+        } else if (parsedLocalGT && Object.keys(parsedLocalGT).length > 0) {
+            mockData.settings.gradeTargets = parsedLocalGT;
         } else {
-            mockData.settings.gradeTargets = mockData.settings.gradeTargets || {};
+            mockData.settings.gradeTargets = remoteGT || mockData.settings.gradeTargets || {};
         }
 
         // อัปเดต dropdown ห้องสำหรับหน้า Login เสมอ
@@ -910,7 +946,7 @@
 
         state.userSettings = mockData.settings;
         const targetDisplay = document.getElementById('target-display');
-        if (targetDisplay) targetDisplay.innerText = state.userSettings.targetLength;
+        if (targetDisplay) targetDisplay.innerText = getTargetLengthForUser(state.currentUser, state.lessonIndex);
 
         // ซ่อน Loading overlay เมื่อข้อมูลพร้อม
         const overlay = document.getElementById('loading-overlay');
@@ -923,11 +959,13 @@
         if (savedUser && mockData.users.includes(savedUser)) {
             if (!state.currentUser || state.currentUser === 'Guest') {
                 loginUser(savedUser);
+            } else if (isRemote && !state.userInput) {
+                loadLesson(state.lessonIndex);
             }
         } else {
             updateAuthUI();
-            if (isFirst && !state.userInput) {
-                loadLesson(0);
+            if ((isFirst || isRemote) && !state.userInput) {
+                loadLesson(state.lessonIndex || 0);
             }
         }
     }
@@ -940,6 +978,7 @@
 
         if (state.lang === 'EN' && !isThaiCompleted()) {
             state.lang = 'TH';
+            renderKeyboard();
         }
 
         if (state.currentUser) {
@@ -1017,11 +1056,11 @@
 
     function performAdminLogin() {
         const pwd = document.getElementById('admin-password').value;
-        if(pwd === 'admin' || pwd === '1234') {
+        if (pwd === 'admin') {
             document.getElementById('login-modal').classList.add('hidden');
             openAdminPanel();
         } else {
-            alert('รหัสผ่านไม่ถูกต้อง (ลองใช้: 1234)');
+            alert('รหัสผ่านไม่ถูกต้อง');
             document.getElementById('admin-password').value = '';
             document.getElementById('admin-password').focus();
         }
@@ -1050,6 +1089,7 @@
             }
         }
         updateAuthUI();
+        renderKeyboard();
         let savedLesson = user !== 'Guest' ? getUserProgress(user, state.lang) : 0;
         if (savedLesson >= curriculum[state.lang].length) savedLesson = curriculum[state.lang].length - 1;
         state.lessonIndex = savedLesson;
@@ -1175,22 +1215,42 @@
             adminActiveGrade = grades[0] || 'ป.1';
         }
 
+        const gt = (state.userSettings && state.userSettings.gradeTargets) || {};
+        const globalDef = Number(state.userSettings && state.userSettings.targetLength) || 1000;
+
         pillsContainer.innerHTML = grades.map(g => {
             const isActive = g === adminActiveGrade;
+            const hasConfig = Boolean(gt[g]);
             const cls = isActive
                 ? 'bg-amber-600 text-white font-bold shadow-md scale-105 border-amber-400'
                 : 'bg-slate-700/60 hover:bg-slate-700 text-slate-300 hover:text-white border-slate-600';
-            return `<button type="button" onclick="selectAdminGrade('${g}')" class="px-3 py-1 rounded-lg text-xs transition border cursor-pointer ${cls}">${g}</button>`;
+            const dot = hasConfig ? '<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1.5"></span>' : '';
+            return `<button type="button" onclick="selectAdminGrade('${g}')" class="px-3 py-1 rounded-lg text-xs transition border cursor-pointer flex items-center ${cls}">${dot}${g}</button>`;
         }).join('');
 
         const label = document.getElementById('admin-current-grade-label');
         if (label) label.innerText = adminActiveGrade;
 
-        const gt = (state.userSettings && state.userSettings.gradeTargets) || {};
-        const conf = gt[adminActiveGrade] || { base: 150, lessons: {} };
+        const hasSavedConfig = Boolean(gt[adminActiveGrade]);
+        const statusBadge = document.getElementById('admin-current-grade-status');
+        if (statusBadge) {
+            if (hasSavedConfig) {
+                statusBadge.innerText = '✅ ตั้งค่าเฉพาะแล้ว';
+                statusBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-500/30';
+            } else {
+                statusBadge.innerText = `ใช้ค่ากลาง (${globalDef} ตัว)`;
+                statusBadge.className = 'text-[11px] font-normal px-2 py-0.5 rounded-full bg-slate-700 text-slate-300';
+            }
+        }
+
+        const conf = gt[adminActiveGrade] || { base: '', lessons: {} };
+        const effectiveBase = conf.base || globalDef;
 
         const baseInput = document.getElementById('admin-grade-base-input');
-        if (baseInput) baseInput.value = conf.base || 150;
+        if (baseInput) {
+            baseInput.value = hasSavedConfig ? (conf.base || '') : '';
+            baseInput.placeholder = `${globalDef}`;
+        }
 
         // Render 20 lessons
         const panel = document.getElementById('admin-grade-lessons-panel');
@@ -1203,7 +1263,7 @@
                 html += `
                     <div class="flex items-center justify-between gap-2 p-2 bg-slate-800 rounded-lg border border-slate-700/80 text-xs">
                         <span class="truncate text-slate-300 font-medium" title="${lessonTitle}">${i + 1}. ${lessonTitle}</span>
-                        <input type="number" id="admin-grade-lesson-${i}" min="10" max="5000" value="${val}" placeholder="${conf.base || 150}" class="w-16 bg-slate-900 border border-slate-600 rounded px-2 py-1 text-center text-white focus:ring-1 focus:ring-amber-400 outline-none text-xs">
+                        <input type="number" id="admin-grade-lesson-${i}" min="10" max="5000" value="${val}" placeholder="${effectiveBase}" class="w-16 bg-slate-900 border border-slate-600 rounded px-2 py-1 text-center text-white focus:ring-1 focus:ring-amber-400 outline-none text-xs">
                     </div>
                 `;
             }
@@ -1233,10 +1293,10 @@
     function promptAddGradeTarget() {
         const name = prompt('กรุณาระบุชื่อระดับชั้นใหม่ (เช่น ป.4 หรือ ม.4):');
         if (!name || !name.trim()) return;
-        const cleanName = name.trim();
+        const cleanName = normalizeGrade(name.trim()) || name.trim();
         state.userSettings.gradeTargets = state.userSettings.gradeTargets || {};
         if (!state.userSettings.gradeTargets[cleanName]) {
-            state.userSettings.gradeTargets[cleanName] = { base: 150, lessons: {} };
+            state.userSettings.gradeTargets[cleanName] = { base: Number(state.userSettings.targetLength) || 150, lessons: {} };
         }
         adminActiveGrade = cleanName;
         renderGradeTargetsAdmin();
@@ -1244,10 +1304,24 @@
 
     function deleteCurrentGradeTarget() {
         if (!adminActiveGrade) return;
-        if (!confirm(`ต้องการลบการตั้งค่าเฉพาะของระดับชั้น ${adminActiveGrade}? (จะกลับไปใช้ค่าเริ่มต้นสากล)`)) return;
+        if (!confirm(`ต้องการลบการตั้งค่าเฉพาะของระดับชั้น ${adminActiveGrade}? (จะกลับไปใช้ค่าเริ่มต้นกลาง)`)) return;
         if (state.userSettings.gradeTargets) {
             delete state.userSettings.gradeTargets[adminActiveGrade];
-            saveGradeTargetsAdmin(false);
+            mockData.settings.gradeTargets = state.userSettings.gradeTargets;
+            localStorage.setItem('ngt_gradeTargets', JSON.stringify(state.userSettings.gradeTargets));
+            const payload = {
+                targetLength: state.userSettings.targetLength,
+                enableMinigame: state.userSettings.enableMinigame,
+                gradeTargets: state.userSettings.gradeTargets
+            };
+            if (typeof google !== 'undefined' && google.script) {
+                google.script.run.saveSettings(payload);
+            } else {
+                apiCall('saveSettings', { settings: payload });
+            }
+            renderGradeTargetsAdmin();
+            if (state.currentUser) loadLesson(state.lessonIndex);
+            alert(`ลบการตั้งค่าเฉพาะของชั้น ${adminActiveGrade} แล้ว (กลับไปใช้ค่ากลาง)`);
         }
     }
 
@@ -1584,7 +1658,9 @@
         localStorage.setItem('ngt_enableMinigame', enableGame);
         localStorage.setItem('ngt_gradeTargets', JSON.stringify(state.userSettings.gradeTargets || {}));
 
-        document.getElementById('target-display').innerText = len;
+        const targetDisplayEl = document.getElementById('target-display');
+        if (targetDisplayEl) targetDisplayEl.innerText = getTargetLengthForUser(state.currentUser, state.lessonIndex);
+        renderGradeTargetsAdmin();
         if (typeof google !== 'undefined' && google.script) {
             google.script.run.saveSettings({ targetLength: len, enableMinigame: enableGame, gradeTargets: state.userSettings.gradeTargets || {} });
         } else {
@@ -1706,6 +1782,10 @@
     function loadLesson(index) {
         resetStats();
         state.lessonIndex = index;
+        const kbContainer = document.getElementById('keyboard-container');
+        if (kbContainer && kbContainer.dataset.lang !== state.lang) {
+            renderKeyboard();
+        }
         const targetDisplay = document.getElementById('target-display');
         if (targetDisplay) targetDisplay.innerText = getTargetLengthForUser(state.currentUser, state.lessonIndex);
         const lesson = curriculum[state.lang][index];
@@ -1817,10 +1897,11 @@
             return key;
         }
         if (state.lang === 'EN') {
-            // กรณีกด Shift+key บนแป้น TH (e.key = +, ๑, ๒, etc.)
-            if (thShiftToEnShiftMap[key]) return thShiftToEnShiftMap[key];
-            // กรณีกด key ปกติบนแป้น TH (ฟ, ห, ก, etc.)
-            if (thToEnMap[key]) return thToEnMap[key];
+            // แปลงเฉพาะอักขระไทย (Unicode U+0E00-U+0E7F) เพื่อไม่ให้สัญลักษณ์ ASCII บนแป้น EN เช่น / - . ถูกแปลงผิด
+            if (/[\u0E00-\u0E7F]/.test(key)) {
+                if (thShiftToEnShiftMap[key]) return thShiftToEnShiftMap[key];
+                if (thToEnMap[key]) return thToEnMap[key];
+            }
             return key;
         }
         return key;
@@ -2083,6 +2164,7 @@ function handleGameInput(e) { if (typeof Lettercraft !== 'undefined') Lettercraf
     function renderKeyboard() {
         const container = document.getElementById('keyboard-container');
         if(!container) return;
+        container.dataset.lang = state.lang;
         container.innerHTML = '';
 
         keyboardLayout.forEach(row => {
@@ -2127,7 +2209,8 @@ function handleGameInput(e) { if (typeof Lettercraft !== 'undefined') Lettercraf
     function highlightKey(char) {
         clearKeyHighlights();
         if (!char) return;
-        let keyId = charToKeyIdMap[char];
+        const langMap = state.lang === 'EN' ? charToKeyIdMapEN : charToKeyIdMapTH;
+        let keyId = langMap[char] || charToKeyIdMap[char];
         if (char === ' ') keyId = 'space';
         if (keyId) {
             let foundKeyDef = null;
