@@ -23,9 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Stamp Auto Version
-        run: |
-          node -e "const fs=require('fs');const sha=(process.env.GITHUB_SHA||'').slice(0,7);const v='v1.'+process.env.RUN_NUM+(sha?' ('+sha+')':'');let h=fs.readFileSync('index.html','utf8');h=h.replace(/(id=\"app-version\"[^>]*>)[^<]*(<\/span>)/,'\$1'+v+'\$2');fs.writeFileSync('index.html',h,'utf8');console.log('Stamped app-version:',v);"
+      - name: Stamp Auto Version (app-version)
+        run: node scripts/stamp-version.cjs
         env:
           RUN_NUM: ${{ github.run_number }}
       - name: Configure Pages
