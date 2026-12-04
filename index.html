@@ -2375,13 +2375,32 @@ function handleGameInput(e) { if (typeof Lettercraft !== 'undefined') Lettercraf
 
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     let mechNoiseBuffer = null;
+    let mechMasterOut = null;
+
+    function getMechMasterOut() {
+        if (mechMasterOut || !audioCtx) return mechMasterOut;
+        if (typeof audioCtx.createDynamicsCompressor === 'function') {
+            const comp = audioCtx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-8, audioCtx.currentTime);
+            comp.knee.setValueAtTime(12, audioCtx.currentTime);
+            comp.ratio.setValueAtTime(6, audioCtx.currentTime);
+            comp.attack.setValueAtTime(0.002, audioCtx.currentTime);
+            comp.release.setValueAtTime(0.06, audioCtx.currentTime);
+            comp.connect(audioCtx.destination);
+            mechMasterOut = comp;
+        } else {
+            mechMasterOut = audioCtx.destination;
+        }
+        return mechMasterOut;
+    }
+
     function getMechNoiseBuffer() {
         if (mechNoiseBuffer || !audioCtx) return mechNoiseBuffer;
-        const length = Math.floor(audioCtx.sampleRate * 0.032);
+        const length = Math.floor(audioCtx.sampleRate * 0.036);
         const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
         const data = buffer.getChannelData(0);
         for (let i = 0; i < length; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.22));
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.42));
         }
         mechNoiseBuffer = buffer;
         return mechNoiseBuffer;
@@ -2391,64 +2410,65 @@ function handleGameInput(e) { if (typeof Lettercraft !== 'undefined') Lettercraf
         if (!state.isSoundOn || !audioCtx) return;
         if (audioCtx.state === 'suspended') audioCtx.resume();
         const now = audioCtx.currentTime;
+        const out = getMechMasterOut() || audioCtx.destination;
         const mode = (type === true) ? 'key' : (type === false ? 'error' : type);
 
         if (mode === 'error') {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'triangle';
-            osc.frequency.setValueAtTime(160, now);
-            osc.frequency.linearRampToValueAtTime(105, now + 0.09);
-            gain.gain.setValueAtTime(0.11, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.frequency.setValueAtTime(170, now);
+            osc.frequency.linearRampToValueAtTime(110, now + 0.1);
+            gain.gain.setValueAtTime(0.32, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
             osc.connect(gain);
-            gain.connect(audioCtx.destination);
+            gain.connect(out);
             osc.start(now);
-            osc.stop(now + 0.095);
+            osc.stop(now + 0.105);
             return;
         }
 
-        // Tactile Mechanical Switch Synthesis (Zero-lag, pre-cached noise click + thock body)
+        // Tactile Mechanical Switch Synthesis (Loud, punchy, zero-lag via DynamicsCompressor)
         const pitchVar = 0.96 + Math.random() * 0.08;
         const isSpace = mode === 'space';
         const isBackspace = mode === 'backspace';
 
-        // 1. Crisp mechanical click transient (bandpass-filtered noise burst)
+        // 1. Crisp mechanical click transient (wide bandpass noise burst)
         const noiseBuf = getMechNoiseBuffer();
         if (noiseBuf) {
             const src = audioCtx.createBufferSource();
             src.buffer = noiseBuf;
             const filter = audioCtx.createBiquadFilter();
             filter.type = 'bandpass';
-            filter.frequency.setValueAtTime((isSpace ? 1550 : isBackspace ? 1950 : 2450) * pitchVar, now);
-            filter.Q.setValueAtTime(1.8, now);
+            filter.frequency.setValueAtTime((isSpace ? 1400 : isBackspace ? 1750 : 2250) * pitchVar, now);
+            filter.Q.setValueAtTime(1.1, now);
 
             const clickGain = audioCtx.createGain();
-            clickGain.gain.setValueAtTime(isSpace ? 0.22 : 0.26, now);
-            clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+            clickGain.gain.setValueAtTime(isSpace ? 0.80 : 0.90, now);
+            clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
 
             src.connect(filter);
             filter.connect(clickGain);
-            clickGain.connect(audioCtx.destination);
+            clickGain.connect(out);
             src.start(now);
-            src.stop(now + 0.028);
+            src.stop(now + 0.036);
         }
 
-        // 2. Warm low-mid bottom-out "thock" body
+        // 2. Punchy mid-low bottom-out "thock" body (tuned for laptop & classroom speakers)
         const bodyOsc = audioCtx.createOscillator();
         const bodyGain = audioCtx.createGain();
         bodyOsc.type = 'triangle';
-        const startFreq = (isSpace ? 115 : isBackspace ? 135 : 175) * pitchVar;
-        const endFreq = isSpace ? 52 : isBackspace ? 62 : 78;
-        const dur = isSpace ? 0.048 : isBackspace ? 0.04 : 0.032;
+        const startFreq = (isSpace ? 160 : isBackspace ? 195 : 240) * pitchVar;
+        const endFreq = isSpace ? 62 : isBackspace ? 75 : 90;
+        const dur = isSpace ? 0.055 : isBackspace ? 0.045 : 0.038;
 
         bodyOsc.frequency.setValueAtTime(startFreq, now);
         bodyOsc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
-        bodyGain.gain.setValueAtTime(isSpace ? 0.24 : 0.18, now);
+        bodyGain.gain.setValueAtTime(isSpace ? 0.70 : 0.58, now);
         bodyGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
         bodyOsc.connect(bodyGain);
-        bodyGain.connect(audioCtx.destination);
+        bodyGain.connect(out);
         bodyOsc.start(now);
         bodyOsc.stop(now + dur + 0.005);
     }

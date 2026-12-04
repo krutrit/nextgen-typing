@@ -106,4 +106,7 @@ test('Mechanical keyboard audio synthesizer caches noise buffer and supports key
   assert.ok(playMatch, 'playSound must exist');
   assert.ok(playMatch[0].includes('createBufferSource'), 'playSound must use AudioBufferSourceNode for crisp mechanical click transient');
   assert.ok(playMatch[0].includes('backspace') && playMatch[0].includes('space'), 'playSound must support distinct space and backspace mechanical thock');
+  assert.ok(src.includes('createDynamicsCompressor'), 'audio engine must route through DynamicsCompressorNode for loud, distortion-free typing');
+  const clickGainMatch = playMatch[0].match(/clickGain\.gain\.setValueAtTime\([^\n]*?0\.(\d+)/);
+  assert.ok(clickGainMatch && Number('0.' + clickGainMatch[1]) >= 0.7, 'clickGain must be boosted (>= 0.7) for loud clear mechanical sound');
 });
