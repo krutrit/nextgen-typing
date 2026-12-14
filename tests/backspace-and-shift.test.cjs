@@ -110,3 +110,47 @@ test('Mechanical keyboard audio synthesizer caches noise buffer and supports key
   const clickGainMatch = playMatch[0].match(/clickGain\.gain\.setValueAtTime\([^\n]*?0\.(\d+)/);
   assert.ok(clickGainMatch && Number('0.' + clickGainMatch[1]) >= 0.7, 'clickGain must be boosted (>= 0.7) for loud clear mechanical sound');
 });
+
+test('EN lessons 1-10 generate balanced uppercase ratio with natural word-start Shift flow', () => {
+  const src = fs.readFileSync(indexPath, 'utf-8');
+  const curMatch = src.match(/const curriculum = \{[\s\S]*?^    \};/m);
+  const genMatch = src.match(/function generateContent[\s\S]*?^    \}/m);
+  assert.ok(curMatch && genMatch, 'curriculum and generateContent must exist');
+
+  const evalGen = new Function(
+    'lessonIndex', 'targetLen',
+    `
+    const state = { lang: 'EN', lessonIndex, currentUser: 'Guest' };
+    const localStorage = { getItem: () => null };
+    const getTargetLengthForUser = () => targetLen;
+    ${curMatch[0]}
+    ${genMatch[0]}
+    return generateContent(curriculum.EN[lessonIndex]);
+    `
+  );
+
+  // Lessons 1-7: target ~15% uppercase letters (balanced 5%..28%), never 50%
+  for (let i = 0; i < 7; i++) {
+    const text = evalGen(i, 600);
+    const letters = text.replace(/[^a-zA-Z]/g, '');
+    const uppers = letters.replace(/[^A-Z]/g, '');
+    const ratio = uppers.length / letters.length;
+    assert.ok(ratio >= 0.05 && ratio <= 0.28, `EN Lesson ${i + 1} uppercase ratio should be balanced (5%-28%), got ${(ratio * 100).toFixed(1)}%`);
+  }
+
+  // Lessons 8-9: focused Shift training ~25-35% uppercase letters (15%..40%), never 50%
+  for (let i = 7; i < 9; i++) {
+    const text = evalGen(i, 600);
+    const letters = text.replace(/[^a-zA-Z]/g, '');
+    const uppers = letters.replace(/[^A-Z]/g, '');
+    const ratio = uppers.length / letters.length;
+    assert.ok(ratio >= 0.15 && ratio <= 0.40, `EN Lesson ${i + 1} Shift drill ratio should be 15%-40%, got ${(ratio * 100).toFixed(1)}%`);
+  }
+
+  // Lesson 10: Common Words mixed (~20-45% capitalized words, not 100%)
+  const l10Text = evalGen(9, 600);
+  const words = l10Text.trim().split(/\s+/);
+  const capWords = words.filter(w => /^[A-Z]/.test(w));
+  const wordCapRatio = capWords.length / words.length;
+  assert.ok(wordCapRatio >= 0.15 && wordCapRatio <= 0.50, `EN Lesson 10 capitalized word ratio should be 15%-50%, got ${(wordCapRatio * 100).toFixed(1)}%`);
+});

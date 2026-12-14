@@ -45,3 +45,4 @@
 | Task 38: TDD GREEN - Implement Backspace Stop-and-Delete mode, EN mixed-case lessons, and Mechanical SFX | Completed | index.html updated cleanly with zero side-effects |
 | Task 39: Full verification & GitHub Pages deployment | Completed | All 106/106 tests pass; build check clean; deployed to GitHub Pages |
 | Task 40: TDD RED/GREEN - Boost mechanical keyboard loudness with DynamicsCompressor | Completed | All 106/106 tests pass; boosted mechanical audio deployed to GitHub Pages |
+| Task 41: TDD RED/GREEN - Balance EN Shift frequency (Approach 1: Weighted & Word-Start Shift) | Completed | All 107/107 tests pass; stamped v1.57 (2026.12.14) and deployed |

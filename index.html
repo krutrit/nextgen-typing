@@ -108,7 +108,7 @@
             <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center font-bold text-white text-lg shadow-lg">N</div>
             <div class="flex items-center gap-2">
                 <h1 class="text-lg font-bold tracking-tight text-white hidden sm:block">NextGen Typing by Krutrit yu 9</h1>
-                <span id="app-version" class="text-[10px] font-mono font-semibold text-indigo-300 bg-indigo-950/80 border border-indigo-500/30 px-2 py-0.5 rounded-full select-all" title="เวอร์ชันโปรแกรม (อัปเดตอัตโนมัติเมื่อ Deploy)">v1.56 (2026.12.04)</span>
+                <span id="app-version" class="text-[10px] font-mono font-semibold text-indigo-300 bg-indigo-950/80 border border-indigo-500/30 px-2 py-0.5 rounded-full select-all" title="เวอร์ชันโปรแกรม (อัปเดตอัตโนมัติเมื่อ Deploy)">v1.57 (2026.12.14)</span>
             </div>
         </div>
         
@@ -667,16 +667,16 @@
             { chars: "นิทานกบเลือกนาย", name: "นิทาน 10", type: "sentence", source: ["ฝูงกบอาศัยอยู่ในบึงอย่างสงบสุข แต่พวกมันอยากได้เจ้านายมาปกครอง จึงขอพรจากเทวดา เทวดาโยนขอนไม้ลงมาให้ ฝูงกบเห็นขอนไม้อยู่นิ่งๆ จึงเบื่อและขอเจ้านายใหม่ คราวนี้เทวดาส่งนกกระสาลงมา นกกระสากินกบเป็นอาหาร ฝูงกบพากันร้องขอชีวิต แต่เทวดากล่าวว่า ในเมื่อพวกเจ้าไม่พอใจในความสงบสุข ก็จงรับผลของการกระทำนั้นเถิด"] }
         ],
         EN: [
-            { chars: "aAsSdDfFjJkKlL", name: "Home Row (+ Shift)" }, 
-            { chars: "gGhHaAsSdDfF", name: "Index Reaches (+ Shift)" }, 
-            { chars: "eErRtTyYuUiIoOpP", name: "Top Row (+ Shift)" }, 
-            { chars: "qQwWeErR", name: "Pinky Reaches (+ Shift)" }, 
-            { chars: "zZxXcCvVbBnNmM", name: "Bottom Row (+ Shift)" }, 
-            { chars: "qQwWeErRaAsSdDfFzZxXcCvV", name: "Left Hand (+ Shift)" }, 
-            { chars: "yYuUiIoOpPhHjJkKlLnNmM", name: "Right Hand (+ Shift)" }, 
-            { chars: "Shift Pairs (Left)", name: "Shift Pairs (Left)", type: "words", source: ["Aa", "Ss", "Dd", "Ff", "Gg", "Qq", "Ww", "Ee", "Rr", "Tt", "Zz", "Xx", "Cc", "Vv", "Bb"] }, 
-            { chars: "Shift Pairs (Right)", name: "Shift Pairs (Right)", type: "words", source: ["Hh", "Jj", "Kk", "Ll", "Yy", "Uu", "Ii", "Oo", "Pp", "Nn", "Mm"] }, 
-            { chars: "Common Words (+ Shift)", name: "Common Words (+ Shift)", type: "words", source: ["The", "And", "For", "Are", "But", "You", "All", "Can", "Apple", "Book", "School", "Friend", "Happy", "Tiger", "Water", "Music", "Green", "Smile", "Star", "Home"] }, 
+            { chars: "aAsSdDfFjJkKlL", name: "Home Row (+ Shift)", upperRate: 0.15 }, 
+            { chars: "gGhHaAsSdDfF", name: "Index Reaches (+ Shift)", upperRate: 0.15 }, 
+            { chars: "eErRtTyYuUiIoOpP", name: "Top Row (+ Shift)", upperRate: 0.15 }, 
+            { chars: "qQwWeErR", name: "Pinky Reaches (+ Shift)", upperRate: 0.15 }, 
+            { chars: "zZxXcCvVbBnNmM", name: "Bottom Row (+ Shift)", upperRate: 0.15 }, 
+            { chars: "qQwWeErRaAsSdDfFzZxXcCvV", name: "Left Hand (+ Shift)", upperRate: 0.15 }, 
+            { chars: "yYuUiIoOpPhHjJkKlLnNmM", name: "Right Hand (+ Shift)", upperRate: 0.15 }, 
+            { chars: "aAsSdDfFgGqQwWeErRtTzZxXcCvVbB", name: "Shift Focus (Left)", upperRate: 0.30, groupSize: 3 }, 
+            { chars: "hHjJkKlLyYuUiIoOpPnNmM", name: "Shift Focus (Right)", upperRate: 0.30, groupSize: 3 }, 
+            { chars: "Common Words (+ Shift)", name: "Common Words (+ Shift)", type: "words", source: ["The", "Apple", "School", "Friend", "Happy", "Tiger", "Music", "Star", "the", "and", "for", "are", "but", "you", "all", "can", "book", "water", "green", "smile", "home", "play", "read", "time", "good", "day"] }, 
             { chars: "The Tortoise and the Hare", name: "Fable 1", type: "sentence", source: ["A hare was making fun of the tortoise one day for being so slow. The tortoise challenged him to a race. The hare was so sure of winning that he took a nap during the race. The tortoise kept walking slowly but steadily and won the race."] },
             { chars: "The Boy Who Cried Wolf", name: "Fable 2", type: "sentence", source: ["A shepherd boy repeatedly tricked villagers into thinking a wolf was attacking his flock. When a wolf actually appeared and the boy called for help, the villagers believed it was another false alarm, and the sheep were eaten."] },
             { chars: "The Lion and the Mouse", name: "Fable 3", type: "sentence", source: ["A lion caught a mouse but let it go when the mouse promised to help him one day. Later, the lion was caught in a hunter's net. The mouse heard the lion roar and chewed through the ropes to free him."] },
@@ -1824,6 +1824,21 @@
         let content = ""; const length = getTargetLengthForUser(state.currentUser, state.lessonIndex);
         if (lesson.type === 'sentence' || lesson.type === 'words') {
             while (content.length < length) content += lesson.source[Math.floor(Math.random() * lesson.source.length)] + " ";
+        } else if (typeof lesson.upperRate === 'number') {
+            const groupSize = lesson.groupSize || 4;
+            const lowerPool = Array.from(new Set(lesson.chars.toLowerCase().split('')));
+            const wordStartCapProb = Math.min(1, lesson.upperRate * groupSize);
+            const groups = [];
+            while (groups.join(' ').length < length) {
+                const capitalizeFirst = Math.random() < wordStartCapProb;
+                let chunk = '';
+                for (let j = 0; j < groupSize; j++) {
+                    const ch = lowerPool[Math.floor(Math.random() * lowerPool.length)];
+                    chunk += (j === 0 && capitalizeFirst) ? ch.toUpperCase() : ch;
+                }
+                groups.push(chunk);
+            }
+            content = groups.join(' ');
         } else {
             for (let i = 0; i < length; i++) content += (i > 0 && i % 5 === 0) ? " " : lesson.chars[Math.floor(Math.random() * lesson.chars.length)];
         }
