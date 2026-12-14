@@ -343,16 +343,23 @@ test('ArcadeView 2.5D: renders all 3 biomes safely without roundRect/ellipse and
   assert.doesNotThrow(() => view.renderDungeonRelic(g3));
 });
 
-test('ArcadeBridge: Lettercraft 3D option is removed from lobby and all 4 16-bit games are available', () => {
+test('ArcadeBridge: Lettercraft 3D option is removed from lobby and all 9 16-bit games (4 action + 5 puzzle) are available', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const bridgeSrc = fs.readFileSync(path.join(__dirname, '../src/arcade/bridge.js'), 'utf-8');
   assert.strictEqual(bridgeSrc.includes('data-game="lettercraft_3d"'), false, 'Lobby must not offer lettercraft_3d');
   assert.strictEqual(bridgeSrc.includes('นักสำรวจ 3 มิติ'), false, 'Lobby must not show 3D explorer card');
+  // 4 Action-Adventure games
   assert.ok(bridgeSrc.includes('data-game="rune_coder"'), 'Lobby must contain rune_coder');
   assert.ok(bridgeSrc.includes('data-game="crystal_reflector"'), 'Lobby must contain crystal_reflector');
   assert.ok(bridgeSrc.includes('data-game="dungeon_relic"'), 'Lobby must contain dungeon_relic');
   assert.ok(bridgeSrc.includes('data-game="wizard_bastion"'), 'Lobby must contain wizard_bastion');
+  // 5 Critical-Thinking Puzzle games
+  assert.ok(bridgeSrc.includes('data-game="steam_pipe"'), 'Lobby must contain steam_pipe');
+  assert.ok(bridgeSrc.includes('data-game="counterweight_bridge"'), 'Lobby must contain counterweight_bridge');
+  assert.ok(bridgeSrc.includes('data-game="prism_cavern"'), 'Lobby must contain prism_cavern');
+  assert.ok(bridgeSrc.includes('data-game="codebot_steps"'), 'Lobby must contain codebot_steps');
+  assert.ok(bridgeSrc.includes('data-game="pixel_switchyard"'), 'Lobby must contain pixel_switchyard');
 });
 
 test('Arcade Performance: snappy hero tween responsiveness (>= 50% movement in frame 1)', () => {
@@ -591,4 +598,122 @@ test('ArcadeBridge: lobby showcases 4 distinct 16-bit Side-View genres and suppo
   assert.ok(bridgeSrc.includes('รถรางเหมืองทองคำ'), 'Lobby must include Donkey Kong-style Minecart Rush');
   assert.ok(bridgeSrc.includes('ปราสาทจอมเวทพิกเซล'), 'Lobby must include Side-View Castle Defense');
   assert.ok(bridgeSrc.includes('keysHeld.fire = true'), 'bridge.js must wire Space to keysHeld.fire for shmup_shooter');
+});
+
+test('ArcadeBridge & index.html: wires all 5 16-bit Side-View Puzzle modules cleanly', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const indexHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf-8');
+  const bridgeSrc = fs.readFileSync(path.join(__dirname, '../src/arcade/bridge.js'), 'utf-8');
+
+  const expectedScripts = [
+    'src/arcade/puzzle_steam_pipe.js',
+    'src/arcade/puzzle_counterweight.js',
+    'src/arcade/puzzle_prism.js',
+    'src/arcade/puzzle_codebot.js',
+    'src/arcade/puzzle_switchyard.js'
+  ];
+  for (const s of expectedScripts) {
+    assert.ok(indexHtml.includes(s), `index.html must include ${s}`);
+  }
+
+  assert.ok(bridgeSrc.includes('โหมดแอ็กชัน-ผจญภัย 16-Bit (4 เกม)'), 'Lobby must show Action-Adventure section');
+  assert.ok(bridgeSrc.includes('โหมดฝึกคิดวิเคราะห์ Puzzle 16-Bit (5 เกม)'), 'Lobby must show Puzzle section');
+  assert.ok(bridgeSrc.includes("game.mode === 'puzzle_16bit'"), 'bridge.js must handle puzzle_16bit mode');
+
+  // Verify runtime launch of a mock puzzle_16bit module keeps cursor visible and calls render
+  const ArcadeView = require('../src/arcade/view.js');
+  const ArcadeBridge = require('../src/arcade/bridge.js');
+  global.ArcadeView = ArcadeView;
+
+  let rendered = false;
+  let updated = false;
+  let pointerCalled = false;
+  let mouseCalled = false;
+  let keyCalled = false;
+  let spellCalled = false;
+
+  const mockPuzzleMod = {
+    createGame(chars, stage) {
+      return {
+        mode: 'puzzle_16bit',
+        gameKey: 'steam_pipe',
+        stage: stage || 1,
+        status: 'playing',
+        width: 640,
+        height: 360,
+        lessonChars: chars,
+        pointer: { x: 0, y: 0, inBounds: false },
+        setPointer() { pointerCalled = true; },
+        handleMouseAction() { mouseCalled = true; },
+        handleKeyAction() { keyCalled = true; },
+        castSpell() { spellCalled = true; },
+        update() { updated = true; },
+        drainEvents() { return [{ type: 'queue', x: 100, y: 100, text: 'ok' }]; },
+        reset() {},
+        nextStage() { this.stage += 1; }
+      };
+    },
+    render() { rendered = true; }
+  };
+
+  const listeners = { canvas: {}, window: {} };
+  const addedClasses = new Set();
+  const mockCtx = {
+    fillRect: () => {}, strokeRect: () => {}, fillText: () => {}, strokeText: () => {},
+    save: () => {}, restore: () => {}, beginPath: () => {}, closePath: () => {},
+    moveTo: () => {}, lineTo: () => {}, arc: () => {}, stroke: () => {}, fill: () => {},
+    setLineDash: () => {}, roundRect: () => {}, rect: () => {}
+  };
+  const mockCanvas = {
+    getContext: () => mockCtx,
+    width: 640,
+    height: 360,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 640, height: 360 }),
+    classList: {
+      add: (c) => addedClasses.add(c),
+      remove: (c) => addedClasses.delete(c)
+    },
+    addEventListener: (ev, fn) => { listeners.canvas[ev] = fn; }
+  };
+  const mockElement = {
+    id: '', className: '', innerHTML: '', style: {},
+    querySelectorAll: () => [], appendChild: () => {}, remove: () => {},
+    getContext: () => mockCtx
+  };
+
+  global.document = {
+    createElement: () => ({ ...mockElement }),
+    body: { appendChild: () => {} },
+    getElementById: (id) => (id === 'arcade-canvas' ? mockCanvas : { ...mockElement })
+  };
+  global.window = {
+    ArcadePuzzleSteamPipe: mockPuzzleMod,
+    addEventListener: (ev, fn) => { listeners.window[ev] = fn; },
+    removeEventListener: () => {}
+  };
+  let rafCb = null;
+  global.requestAnimationFrame = (cb) => { rafCb = cb; return 1; };
+  global.cancelAnimationFrame = () => {};
+
+  ArcadeBridge.launchGame('steam_pipe', ['ก', 'ด']);
+  assert.ok(ArcadeBridge.activeSession, 'activeSession should be created for steam_pipe');
+  assert.equal(addedClasses.has('arcade-canvas--aim'), false, 'puzzle_16bit must NOT hide cursor with arcade-canvas--aim');
+
+  // Exercise canvas mouse, window keydown, and one RAF frame
+  listeners.canvas.mousemove({ clientX: 120, clientY: 80 });
+  listeners.canvas.mousedown({ button: 0, clientX: 120, clientY: 80, shiftKey: false, preventDefault: () => {} });
+  listeners.window.keydown({ code: 'ArrowRight', key: 'ArrowRight', preventDefault: () => {}, stopImmediatePropagation: () => {} });
+  listeners.window.keydown({ code: 'KeyG', key: 'ก', preventDefault: () => {}, stopImmediatePropagation: () => {} });
+  if (rafCb) rafCb(100);
+
+  assert.equal(pointerCalled, true, 'mousemove must call game.setPointer');
+  assert.equal(mouseCalled, true, 'mousedown must call game.handleMouseAction');
+  assert.equal(keyCalled, true, 'Arrow keydown must call game.handleKeyAction');
+  assert.equal(spellCalled, true, 'Char keydown must call game.castSpell');
+  assert.equal(updated, true, 'RAF loop must call game.update');
+  assert.equal(rendered, true, 'RAF loop must call activePuzzleMod.render');
+
+  ArcadeBridge.dispose();
+  delete global.window.ArcadePuzzleSteamPipe;
 });

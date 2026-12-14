@@ -105,7 +105,60 @@ const GAME_META = {
     icon: '🧙‍♂️',
     theme: 'bastion',
     controls: '⬅️➡️ เดิน | ⬆️ กระโดด | 🖱️ซ้าย 🔥 | 🖱️ขวา ❄️ | ⌨️ พิมพ์รูน'
+  },
+  steam_pipe: {
+    title: 'โรงงานท่อไอน้ำ',
+    name: 'โรงงานท่อไอน้ำ',
+    subtitle: '16-Bit Side-View Puzzle • ต่อท่อแรงดัน & ซ่อมวาล์ว',
+    biome: '16-Bit Side-View Puzzle • ต่อท่อแรงดัน & ซ่อมวาล์ว',
+    icon: '🔧',
+    theme: 'steam',
+    controls: '🖱️ คลิกหมุนท่อ | ⌨️ พิมพ์ซ่อมวาล์ว | Space ปล่อยไอน้ำ'
+  },
+  counterweight_bridge: {
+    title: 'สะพานตาชั่งอัศวินจิ๋ว',
+    name: 'สะพานตาชั่งอัศวินจิ๋ว',
+    subtitle: '16-Bit Side-View Puzzle • ฟิสิกส์สมดุลคานงัด',
+    biome: '16-Bit Side-View Puzzle • ฟิสิกส์สมดุลคานงัด',
+    icon: '⚖️',
+    theme: 'balance',
+    controls: '🖱️ คลิกวาง/ย้ายตุ้มน้ำหนัก | ⌨️ พิมพ์ปลดล็อกตุ้ม | Space ทดสอบสะพาน'
+  },
+  prism_cavern: {
+    title: 'ถ้ำผลึกสะท้อนแสง',
+    name: 'ถ้ำผลึกสะท้อนแสง',
+    subtitle: '16-Bit Side-View Puzzle • หมุนกระจก & ผสมแสง',
+    biome: '16-Bit Side-View Puzzle • หมุนกระจก & ผสมแสง',
+    icon: '💎',
+    theme: 'prism',
+    controls: '🖱️ คลิกหมุนกระจก/ปริซึม | ⌨️ พิมพ์เปิดผลึก | Space ยิงลำแสง'
+  },
+  codebot_steps: {
+    title: 'หุ่นยนต์น้อยผจญภัย',
+    name: 'หุ่นยนต์น้อยผจญภัย',
+    subtitle: '16-Bit Side-View Puzzle • วางบล็อกคำสั่งโค้ดดิ้ง',
+    biome: '16-Bit Side-View Puzzle • วางบล็อกคำสั่งโค้ดดิ้ง',
+    icon: '🤖',
+    theme: 'codebot',
+    controls: '🖱️ คลิกวางบล็อกคำสั่ง | ⬅➡⬆ ลูกศร | ⌨️ พิมพ์ปลดประตู | Space รันโค้ด'
+  },
+  pixel_switchyard: {
+    title: 'สถานีรถไฟลอยฟ้า',
+    name: 'สถานีรถไฟลอยฟ้า',
+    subtitle: '16-Bit Side-View Puzzle • สับราง & คุมสัญญาณไฟ',
+    biome: '16-Bit Side-View Puzzle • สับราง & คุมสัญญาณไฟ',
+    icon: '🚂',
+    theme: 'switchyard',
+    controls: '🖱️ คลิกสับรางรถไฟ | ⌨️ พิมพ์เปลี่ยนไฟสัญญาณ | Space ปล่อยรถไฟ'
   }
+};
+
+const PUZZLE_MODULES = {
+  steam_pipe: () => (typeof ArcadePuzzleSteamPipe !== 'undefined' ? ArcadePuzzleSteamPipe : (typeof window !== 'undefined' ? window.ArcadePuzzleSteamPipe : null)),
+  counterweight_bridge: () => (typeof ArcadePuzzleCounterweight !== 'undefined' ? ArcadePuzzleCounterweight : (typeof window !== 'undefined' ? window.ArcadePuzzleCounterweight : null)),
+  prism_cavern: () => (typeof ArcadePuzzlePrism !== 'undefined' ? ArcadePuzzlePrism : (typeof window !== 'undefined' ? window.ArcadePuzzlePrism : null)),
+  codebot_steps: () => (typeof ArcadePuzzleCodeBot !== 'undefined' ? ArcadePuzzleCodeBot : (typeof window !== 'undefined' ? window.ArcadePuzzleCodeBot : null)),
+  pixel_switchyard: () => (typeof ArcadePuzzleSwitchyard !== 'undefined' ? ArcadePuzzleSwitchyard : (typeof window !== 'undefined' ? window.ArcadePuzzleSwitchyard : null))
 };
 
 function clientToVirtual(rect, clientX, clientY, vw = 640, vh = 360) {
@@ -161,13 +214,13 @@ const ArcadeBridge = {
     overlay.className = 'arcade-overlay';
 
     overlay.innerHTML = `
-      <div class="arcade-modal">
+      <div class="arcade-modal arcade-lobby-card">
         <div class="arcade-header">
           <div class="arcade-title">
             <span>🕹️</span>
             <div>
               <div>หอคอยประลองปัญญา 16-BIT RPG (SNES PIXEL ARCADE)</div>
-              <div class="arcade-subtitle">เลือกดินแดนพิกเซล 16-bit เต็มจอ เพื่อฝึกตรรกะด้วยลูกศร อักขระบทเรียน และ Spacebar</div>
+              <div class="arcade-subtitle">เลือกดินแดนพิกเซล 16-bit เต็มจอ เพื่อฝึกตรรกะ การคิดวิเคราะห์ เมาส์ และอักขระบทเรียน</div>
             </div>
           </div>
           <button type="button" id="arcade-lobby-close" class="arcade-close-btn" aria-label="ปิด">✕</button>
@@ -181,52 +234,127 @@ const ArcadeBridge = {
           <span class="arcade-pill arcade-pill--stage">🎲 สุ่มด่านใหม่ไม่ซ้ำทุกครั้ง</span>
         </div>
 
-        <div class="arcade-grid">
-          <!-- Game 1: Elven Mario Platformer -->
-          <div class="arcade-card arcade-card--elven" data-game="rune_coder">
-            <span class="arcade-badge">16-BIT PLATFORMER</span>
-            <div class="arcade-icon-pedestal">🌲</div>
-            <div class="arcade-name">นักผจญภัยป่าเอลฟ์</div>
-            <div class="arcade-biome">16-Bit Platformer (สไตล์ Mario)</div>
-            <div class="arcade-desc">วิ่ง-กระโดด-โหม่งบล็อก ? เก็บเหรียญ และพิมพ์อักษรร่ายเวทย์ปราบสไลม์เข้าธงเส้นชัย!</div>
-            <div class="arcade-tag">⬅➡ + Space + พิมพ์อักษร</div>
+        <div class="arcade-lobby-body">
+          <div class="arcade-section-title">
+            <span>🎮 โหมดแอ็กชัน-ผจญภัย 16-Bit (4 เกม)</span>
           </div>
+          <div class="arcade-grid">
+            <!-- Game 1: Elven Mario Platformer -->
+            <div class="arcade-card arcade-card--elven" data-game="rune_coder">
+              <span class="arcade-badge">16-BIT PLATFORMER</span>
+              <div class="arcade-icon-pedestal">🌲</div>
+              <div class="arcade-name">นักผจญภัยป่าเอลฟ์</div>
+              <div class="arcade-biome">16-Bit Platformer (สไตล์ Mario)</div>
+              <div class="arcade-desc">วิ่ง-กระโดด-โหม่งบล็อก ? เก็บเหรียญ และพิมพ์อักษรร่ายเวทย์ปราบสไลม์เข้าธงเส้นชัย!</div>
+              <div class="arcade-tag">⬅➡ + Space + พิมพ์อักษร</div>
+            </div>
 
-          <!-- Game 2: Crystal Space Shooter (Gradius) -->
-          <div class="arcade-card arcade-card--crystal" data-game="crystal_reflector">
-            <span class="arcade-badge">16-BIT SPACE SHOOTER</span>
-            <div class="arcade-icon-pedestal">🚀</div>
-            <div class="arcade-name">ยานพิฆาตคริสตัล</div>
-            <div class="arcade-biome">16-Bit Space Shooter • เมาส์บังคับยาน + คลิกซ้ายยิง + คลิกขวาเปิดเกราะ</div>
-            <div class="arcade-desc">ขยับเมาส์บังคับยานหลบอุกกาบาต คลิกซ้ายยิงเลเซอร์ คลิกขวาเปิดเกราะพลังงาน และพิมพ์อักษรปล่อยมิสไซล์!</div>
-            <div class="arcade-skill-badges">
-              <span class="arcade-tag">🖱️ ขยับเมาส์</span>
-              <span class="arcade-tag">🖱️ คลิกซ้าย/ขวา</span>
-              <span class="arcade-tag">⌨️ คีย์บอร์ด</span>
+            <!-- Game 2: Crystal Space Shooter (Gradius) -->
+            <div class="arcade-card arcade-card--crystal" data-game="crystal_reflector">
+              <span class="arcade-badge">16-BIT SPACE SHOOTER</span>
+              <div class="arcade-icon-pedestal">🚀</div>
+              <div class="arcade-name">ยานพิฆาตคริสตัล</div>
+              <div class="arcade-biome">16-Bit Space Shooter • เมาส์บังคับยาน + คลิกซ้ายยิง + คลิกขวาเปิดเกราะ</div>
+              <div class="arcade-desc">ขยับเมาส์บังคับยานหลบอุกกาบาต คลิกซ้ายยิงเลเซอร์ คลิกขวาเปิดเกราะพลังงาน และพิมพ์อักษรปล่อยมิสไซล์!</div>
+              <div class="arcade-skill-badges">
+                <span class="arcade-tag">🖱️ ขยับเมาส์</span>
+                <span class="arcade-tag">🖱️ คลิกซ้าย/ขวา</span>
+                <span class="arcade-tag">⌨️ คีย์บอร์ด</span>
+              </div>
+            </div>
+
+            <!-- Game 3: Minecart Rush (Donkey Kong) -->
+            <div class="arcade-card arcade-card--temple" data-game="dungeon_relic">
+              <span class="arcade-badge">16-BIT MINECART RUSH</span>
+              <div class="arcade-icon-pedestal">⛏️</div>
+              <div class="arcade-name">รถรางเหมืองทองคำ</div>
+              <div class="arcade-biome">16-Bit Minecart Rush (สไตล์ Donkey Kong)</div>
+              <div class="arcade-desc">ซิ่งรถรางกระโดดข้ามเหว ก้มหลบหินงอก และพิมพ์อักษรพังประตูรูนทองคำสู่ทางออกเหมือง!</div>
+              <div class="arcade-tag">Space/⬆ กระโดด + ⬇ ก้ม + พิมพ์อักษร</div>
+            </div>
+
+            <!-- Game 4: Pixel Wizard's Bastion (Side-View Castle Defense) -->
+            <div class="arcade-card arcade-card--bastion" data-game="wizard_bastion">
+              <span class="arcade-badge">16-BIT CASTLE DEFENSE</span>
+              <div class="arcade-icon-pedestal">🧙‍♂️</div>
+              <div class="arcade-name">ปราสาทจอมเวทพิกเซล</div>
+              <div class="arcade-biome">16-Bit Side-View Castle Defense</div>
+              <div class="arcade-desc">วิ่งกระโดดบนสะพานปราสาท เล็งเมาส์คลิกซ้ายยิงไฟ คลิกขวาแช่แข็ง และพิมพ์อักษรรูน!</div>
+              <div class="arcade-skill-badges">
+                <span class="arcade-tag">⬅➡⬆ ลูกศร</span>
+                <span class="arcade-tag">🖱️ เมาส์ ซ้าย/ขวา</span>
+                <span class="arcade-tag">⌨️ พิมพ์รูน</span>
+              </div>
             </div>
           </div>
 
-          <!-- Game 3: Minecart Rush (Donkey Kong) -->
-          <div class="arcade-card arcade-card--temple" data-game="dungeon_relic">
-            <span class="arcade-badge">16-BIT MINECART RUSH</span>
-            <div class="arcade-icon-pedestal">⛏️</div>
-            <div class="arcade-name">รถรางเหมืองทองคำ</div>
-            <div class="arcade-biome">16-Bit Minecart Rush (สไตล์ Donkey Kong)</div>
-            <div class="arcade-desc">ซิ่งรถรางกระโดดข้ามเหว ก้มหลบหินงอก และพิมพ์อักษรพังประตูรูนทองคำสู่ทางออกเหมือง!</div>
-            <div class="arcade-tag">Space/⬆ กระโดด + ⬇ ก้ม + พิมพ์อักษร</div>
+          <div class="arcade-section-title arcade-section-title--puzzle">
+            <span>🧩 โหมดฝึกคิดวิเคราะห์ Puzzle 16-Bit (5 เกม)</span>
           </div>
+          <div class="arcade-grid arcade-grid--puzzle">
+            <!-- Puzzle 1: Steam Pipe Factory -->
+            <div class="arcade-card arcade-card--steam" data-game="steam_pipe">
+              <span class="arcade-badge">16-BIT PUZZLE</span>
+              <div class="arcade-icon-pedestal">🔧</div>
+              <div class="arcade-name">โรงงานท่อไอน้ำ</div>
+              <div class="arcade-biome">ต่อท่อแรงดัน & ซ่อมวาล์ว</div>
+              <div class="arcade-desc">คลิกหมุนท่อไอน้ำเชื่อมหม้อต้มสู่เครื่องจักร และพิมพ์อักษรซ่อมวาล์วรั่วให้สำเร็จ!</div>
+              <div class="arcade-skill-badges">
+                <span class="arcade-tag">🖱️ คลิกหมุนท่อ</span>
+                <span class="arcade-tag">⌨️ พิมพ์ซ่อมวาล์ว</span>
+              </div>
+            </div>
 
-          <!-- Game 4: Pixel Wizard's Bastion (Side-View Castle Defense) -->
-          <div class="arcade-card arcade-card--bastion" data-game="wizard_bastion">
-            <span class="arcade-badge">16-BIT CASTLE DEFENSE</span>
-            <div class="arcade-icon-pedestal">🧙‍♂️</div>
-            <div class="arcade-name">ปราสาทจอมเวทพิกเซล</div>
-            <div class="arcade-biome">16-Bit Side-View Castle Defense</div>
-            <div class="arcade-desc">วิ่งกระโดดบนสะพานปราสาท เล็งเมาส์คลิกซ้ายยิงไฟ คลิกขวาแช่แข็ง และพิมพ์อักษรรูน!</div>
-            <div class="arcade-skill-badges">
-              <span class="arcade-tag">⬅➡⬆ ลูกศร</span>
-              <span class="arcade-tag">🖱️ เมาส์ ซ้าย/ขวา</span>
-              <span class="arcade-tag">⌨️ พิมพ์รูน</span>
+            <!-- Puzzle 2: Counterweight Bridge -->
+            <div class="arcade-card arcade-card--balance" data-game="counterweight_bridge">
+              <span class="arcade-badge">16-BIT PUZZLE</span>
+              <div class="arcade-icon-pedestal">⚖️</div>
+              <div class="arcade-name">สะพานตาชั่งอัศวินจิ๋ว</div>
+              <div class="arcade-biome">ฟิสิกส์สมดุลคานงัด</div>
+              <div class="arcade-desc">คำนวณโมเมนต์วางตุ้มน้ำหนักถ่วงสมดุลสะพาน พิมพ์ปลดล็อกตุ้ม แล้วส่งอัศวินข้ามฝั่ง!</div>
+              <div class="arcade-skill-badges">
+                <span class="arcade-tag">🖱️ วางตุ้มน้ำหนัก</span>
+                <span class="arcade-tag">⌨️ พิมพ์ปลดล็อก</span>
+              </div>
+            </div>
+
+            <!-- Puzzle 3: Prism Cavern -->
+            <div class="arcade-card arcade-card--prism" data-game="prism_cavern">
+              <span class="arcade-badge">16-BIT PUZZLE</span>
+              <div class="arcade-icon-pedestal">💎</div>
+              <div class="arcade-name">ถ้ำผลึกสะท้อนแสง</div>
+              <div class="arcade-biome">หมุนกระจก & ผสมแสง</div>
+              <div class="arcade-desc">คลิกหมุนกระจกและปริซึมสะท้อนลำแสงสีสู่คริสตัลเป้าหมาย พร้อมพิมพ์อักษรเปิดประตูผลึก!</div>
+              <div class="arcade-skill-badges">
+                <span class="arcade-tag">🖱️ หมุนกระจก</span>
+                <span class="arcade-tag">⌨️ พิมพ์เปิดผลึก</span>
+              </div>
+            </div>
+
+            <!-- Puzzle 4: CodeBot Steps -->
+            <div class="arcade-card arcade-card--codebot" data-game="codebot_steps">
+              <span class="arcade-badge">16-BIT PUZZLE</span>
+              <div class="arcade-icon-pedestal">🤖</div>
+              <div class="arcade-name">หุ่นยนต์น้อยผจญภัย</div>
+              <div class="arcade-biome">วางบล็อกคำสั่งโค้ดดิ้ง</div>
+              <div class="arcade-desc">วางลำดับบล็อกคำสั่งเดิน-กระโดด-กดสวิตช์ พิมพ์อักษรปลดประตู แล้วกดรันโค้ดพาหุ่นยนต์ถึงธง!</div>
+              <div class="arcade-skill-badges">
+                <span class="arcade-tag">🖱️ บล็อกโค้ด</span>
+                <span class="arcade-tag">⌨️ พิมพ์ปลดประตู</span>
+              </div>
+            </div>
+
+            <!-- Puzzle 5: Pixel Switchyard -->
+            <div class="arcade-card arcade-card--switchyard" data-game="pixel_switchyard">
+              <span class="arcade-badge">16-BIT PUZZLE</span>
+              <div class="arcade-icon-pedestal">🚂</div>
+              <div class="arcade-name">สถานีรถไฟลอยฟ้า</div>
+              <div class="arcade-biome">สับราง & คุมสัญญาณไฟ</div>
+              <div class="arcade-desc">คลิกสับรางรถไฟและพิมพ์อักษรเปลี่ยนสัญญาณไฟ นำรถไฟทุกขบวนเข้าสถานีสีที่ถูกต้อง!</div>
+              <div class="arcade-skill-badges">
+                <span class="arcade-tag">🖱️ สับรางรถไฟ</span>
+                <span class="arcade-tag">⌨️ พิมพ์สัญญาณไฟ</span>
+              </div>
             </div>
           </div>
         </div>
@@ -287,15 +415,21 @@ const ArcadeBridge = {
     const Platformer = typeof ArcadePlatformer !== 'undefined' ? ArcadePlatformer : (typeof window !== 'undefined' ? window.ArcadePlatformer : null);
     const MouseQuest = typeof ArcadeMouseQuest !== 'undefined' ? ArcadeMouseQuest : (typeof window !== 'undefined' ? window.ArcadeMouseQuest : null);
     const View = typeof ArcadeView !== 'undefined' ? ArcadeView : (typeof window !== 'undefined' ? window.ArcadeView : null);
+    const puzzleModEntry = PUZZLE_MODULES[gameKey];
+    const puzzleMod = typeof puzzleModEntry === 'function' ? puzzleModEntry() : puzzleModEntry;
 
-    if ((!Core && !Platformer && !MouseQuest) || !View) {
+    if ((!Core && !Platformer && !MouseQuest && !puzzleMod) || !View) {
       if (typeof alert === 'function') alert('⚠️ ไม่พบเอนจินเกม กำลังโหลดข้อมูล กรุณาลองใหม่อีกครั้ง');
       return;
     }
 
     const chars = (Array.isArray(lessonChars) && lessonChars.length > 0) ? lessonChars : ['ก', 'ด', 'า', 'ส'];
     let game;
-    if (gameKey === 'wizard_bastion' && MouseQuest && typeof MouseQuest.createGame === 'function') {
+    let activePuzzleMod = null;
+    if (puzzleMod && typeof puzzleMod.createGame === 'function') {
+      game = puzzleMod.createGame(chars, 1);
+      activePuzzleMod = puzzleMod;
+    } else if (gameKey === 'wizard_bastion' && MouseQuest && typeof MouseQuest.createGame === 'function') {
       game = MouseQuest.createGame(chars, 1);
     } else if (Platformer && typeof Platformer.createGame === 'function') {
       game = Platformer.createGame(gameKey, { lessonChars: chars, stage: 1 });
@@ -353,6 +487,7 @@ const ArcadeBridge = {
       game,
       view,
       gameKey,
+      activePuzzleMod,
       clearedCount: 0,
       isPlayingBack: false,
       victoryShown: false
@@ -446,7 +581,9 @@ const ArcadeBridge = {
       this.clearPlaybackTimers();
       session.isPlayingBack = false;
       removeVictoryOverlay();
-      game.randomizeStage();
+      if (typeof game.randomizeStage === 'function') game.randomizeStage();
+      else if (typeof game.nextStage === 'function') game.nextStage();
+      else if (typeof game.reset === 'function') game.reset();
       view.resetVisuals();
       updateHeaderPills();
       syncAimCursor();
@@ -644,6 +781,45 @@ const ArcadeBridge = {
       }, { signal });
     }
 
+    if (game.mode === 'puzzle_16bit' && canvas && typeof canvas.addEventListener === 'function') {
+      const getPuzzleVirtualPos = (e) => {
+        const rect = typeof canvas.getBoundingClientRect === 'function'
+          ? canvas.getBoundingClientRect()
+          : { left: 0, top: 0, width: game.width || 640, height: game.height || 360 };
+        return ArcadeBridge.clientToVirtual(rect, e.clientX, e.clientY, game.width || 640, game.height || 360);
+      };
+
+      canvas.addEventListener('mousemove', (e) => {
+        const pos = getPuzzleVirtualPos(e);
+        if (typeof game.setPointer === 'function') game.setPointer(pos.x, pos.y, pos.inBounds);
+      }, { signal });
+
+      canvas.addEventListener('mouseleave', () => {
+        if (typeof game.setPointer === 'function') {
+          const px = game.pointer ? game.pointer.x : 320;
+          const py = game.pointer ? game.pointer.y : 180;
+          game.setPointer(px, py, false);
+        }
+      }, { signal });
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (e.button === 1) return;
+        if (e.button !== 0 && e.button !== 2) return;
+        if (game.status !== 'playing') return;
+        const pos = getPuzzleVirtualPos(e);
+        if (typeof game.setPointer === 'function') game.setPointer(pos.x, pos.y, pos.inBounds);
+        if (typeof game.handleMouseAction === 'function') {
+          game.handleMouseAction(e.button, pos.x, pos.y, { shiftKey: Boolean(e.shiftKey) });
+        }
+      }, { signal });
+
+      canvas.addEventListener('contextmenu', (e) => {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+      }, { signal });
+    }
+
     window.addEventListener('keyup', (e) => {
       if (e.code === 'ArrowLeft') keysHeld.left = false;
       else if (e.code === 'ArrowRight') keysHeld.right = false;
@@ -668,6 +844,33 @@ const ArcadeBridge = {
       if (game.status === 'won') {
         if (e.code === 'Space' || e.code === 'Enter') {
           advanceToNextStage();
+        }
+        return;
+      }
+
+      // ---------------------------------------------
+      // 16-bit Side-View Puzzle Mode Controls (5 Puzzle Games)
+      // ---------------------------------------------
+      if (game.mode === 'puzzle_16bit') {
+        if (game.status === 'lost') {
+          if (e.code === 'Space' || e.code === 'Enter') {
+            resetCurrentStage();
+          }
+          return;
+        }
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', 'Space', 'Backspace'].includes(e.code) ||
+            ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' ', 'Backspace'].includes(e.key)) {
+          if (typeof game.handleKeyAction === 'function') {
+            game.handleKeyAction(e.key || e.code);
+          }
+          return;
+        }
+        if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const expected = Array.isArray(game.lessonChars) ? game.lessonChars : [];
+          const ch = resolveTypedChar(e, expected);
+          if (ch && typeof game.castSpell === 'function') {
+            game.castSpell(ch);
+          }
         }
         return;
       }
@@ -855,7 +1058,42 @@ const ArcadeBridge = {
       const dt = Math.min(2.5, Math.max(0.25, (now - lastFrameTime) / 16.667));
       lastFrameTime = now;
 
-      if (game.mode === 'mouse_arcade') {
+      if (game.mode === 'puzzle_16bit') {
+        if (typeof game.update === 'function') game.update(keysHeld, dt);
+        const events = typeof game.drainEvents === 'function' ? game.drainEvents() : [];
+        for (const ev of events) {
+          if (!ev || !ev.type) continue;
+          const ex = typeof ev.x === 'number' ? ev.x : 320;
+          const ey = typeof ev.y === 'number' ? ev.y : 180;
+          if (ev.type === 'unlock' || ev.type === 'repair' || ev.type === 'solve' || ev.type === 'spell' || ev.type === 'signal' || ev.type === 'spark') {
+            ArcadeSFX.unlock();
+            if (typeof view.spawnBurst === 'function') view.spawnBurst(ex, ey, ev.color || '#fde047', 12, 2.8);
+            if (ev.text && typeof view.spawnPopup === 'function') view.spawnPopup(ex, ey - 14, ev.text, ev.color || '#fde047');
+          } else if (ev.type === 'queue' || ev.type === 'rotate' || ev.type === 'place' || ev.type === 'switch' || ev.type === 'step' || ev.type === 'click') {
+            ArcadeSFX.queue();
+            if (typeof view.spawnBurst === 'function') view.spawnBurst(ex, ey, ev.color || '#38bdf8', 8, 2.2);
+            if (ev.text && typeof view.spawnPopup === 'function') view.spawnPopup(ex, ey - 12, ev.text, ev.color || '#e0f2fe');
+          } else if (ev.type === 'bump' || ev.type === 'error' || ev.type === 'crash' || ev.type === 'fail' || ev.type === 'lose' || ev.type === 'hurt') {
+            ArcadeSFX.bump();
+            if (typeof view.triggerShake === 'function') view.triggerShake(6, 12);
+            if (typeof view.spawnBurst === 'function') view.spawnBurst(ex, ey, ev.color || '#ef4444', 10, 2.6);
+            if (ev.text && typeof view.spawnPopup === 'function') view.spawnPopup(ex, ey - 14, ev.text, ev.color || '#fca5a5');
+          } else if (ev.type === 'victory' || ev.type === 'win') {
+            ArcadeSFX.victory();
+            if (typeof view.spawnBurst === 'function') view.spawnBurst(ex, ey, ev.color || '#fde047', 16, 3.2);
+            if (ev.text && typeof view.spawnPopup === 'function') view.spawnPopup(ex, ey - 16, ev.text, ev.color || '#fde047');
+            if (!session.victoryShown) showVictoryOverlay();
+          } else {
+            if (ev.text && typeof view.spawnPopup === 'function') view.spawnPopup(ex, ey - 12, ev.text, ev.color || '#fde047');
+          }
+        }
+        if (game.status === 'won' && !session.victoryShown) {
+          showVictoryOverlay();
+        }
+        if (activePuzzleMod && typeof activePuzzleMod.render === 'function') {
+          activePuzzleMod.render(view.ctx, view, game, dt);
+        }
+      } else if (game.mode === 'mouse_arcade') {
         if (typeof game.update === 'function') game.update(keysHeld, dt);
         syncAimCursor();
         const events = typeof game.drainEvents === 'function' ? game.drainEvents() : [];
