@@ -31,16 +31,19 @@ class ArcadeView {
     this.activeStepIndex = -1;
     this.statusBanner = null;
 
-    // Offscreen diorama island cache (renders static island once per stage)
+    // Offscreen diorama backdrop + island cache (renders static scene once per stage)
     this.cachedIslandCanvas = null;
     this.cachedIslandKey = null;
+    this.cachedWallsRef = null;
+    this.cachedWallsParsed = [];
+    this.dt = 1;
 
     this.initAmbientMotes();
   }
 
   initAmbientMotes() {
     this.ambientMotes = [];
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 14; i++) {
       this.ambientMotes.push({
         x: Math.random() * 800,
         y: Math.random() * 560,
@@ -70,6 +73,25 @@ class ArcadeView {
     this.statusBanner = null;
     this.cachedIslandCanvas = null;
     this.cachedIslandKey = null;
+    this.cachedWallsRef = null;
+    this.cachedWallsParsed = [];
+  }
+
+  getParsedWalls(walls) {
+    if (!walls) return [];
+    if (this.cachedWallsRef === walls) return this.cachedWallsParsed;
+    const parsed = [];
+    walls.forEach(w => {
+      const sep = w.indexOf(',');
+      parsed.push({
+        key: w,
+        x: Number(w.slice(0, sep)),
+        y: Number(w.slice(sep + 1))
+      });
+    });
+    this.cachedWallsRef = walls;
+    this.cachedWallsParsed = parsed;
+    return parsed;
   }
 
   triggerShake(magnitude = 7, duration = 14) {
@@ -174,7 +196,7 @@ class ArcadeView {
     return this.lastLayout;
   }
 
-  // Smoothly update hero & entity tweens
+  // Smoothly update hero & entity tweens (Delta-Time independent)
   syncHeroTween(game) {
     if (!this.heroVisual || Math.abs(this.heroVisual.x - game.hero.x) > 2.5 || Math.abs(this.heroVisual.y - game.hero.y) > 2.5) {
       this.heroVisual = { x: game.hero.x, y: game.hero.y, hop: 0 };
@@ -184,8 +206,9 @@ class ArcadeView {
     const dy = game.hero.y - this.heroVisual.y;
     const dist = Math.hypot(dx, dy);
     if (dist > 0.04) {
-      this.heroVisual.x += dx * 0.58;
-      this.heroVisual.y += dy * 0.58;
+      const rate = 1 - Math.pow(1 - 0.58, this.dt || 1);
+      this.heroVisual.x += dx * rate;
+      this.heroVisual.y += dy * rate;
       this.heroVisual.hop = Math.min(1, dist) * 12;
     } else {
       this.heroVisual.x = game.hero.x;
@@ -198,23 +221,19 @@ class ArcadeView {
   // -----------------------------------------------------------
   // Atmospheric Biome Backdrops & Floating 2.5D Diorama Island
   // -----------------------------------------------------------
-  drawBiomeBackdrop(biome) {
+  renderStaticBackdrop(biome) {
     const ctx = this.ctx;
     const w = this.logicalW;
     const h = this.logicalH;
 
     let topColor = '#071b1a';
     let botColor = '#102e2b';
-    let moteColor = 'rgba(253, 224, 71, 0.75)';
-
     if (biome === 'crystal_spire') {
       topColor = '#090a1f';
       botColor = '#1e1648';
-      moteColor = 'rgba(192, 132, 252, 0.85)';
     } else if (biome === 'sun_temple') {
       topColor = '#1a0e08';
       botColor = '#331a0d';
-      moteColor = 'rgba(251, 146, 60, 0.85)';
     }
 
     if (typeof ctx.createLinearGradient === 'function') {
@@ -227,7 +246,6 @@ class ArcadeView {
     }
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle atmospheric radial spotlight behind diorama
     if (typeof ctx.createRadialGradient === 'function') {
       const rad = ctx.createRadialGradient(w / 2, h * 0.42, 30, w / 2, h * 0.42, w * 0.55);
       if (biome === 'elven_glade') {
@@ -241,20 +259,36 @@ class ArcadeView {
       ctx.fillStyle = rad;
       ctx.fillRect(0, 0, w, h);
     }
+  }
 
-    // Animated ambient motes (fireflies / stardust / embers)
+  drawAmbientMotes(biome) {
+    const ctx = this.ctx;
+    const w = this.logicalW;
+    const h = this.logicalH;
+    const dt = this.dt || 1;
+    let moteColor = 'rgba(253, 224, 71, 0.72)';
+    if (biome === 'crystal_spire') moteColor = 'rgba(192, 132, 252, 0.8)';
+    else if (biome === 'sun_temple') moteColor = 'rgba(251, 146, 60, 0.8)';
+
     ctx.save();
-    for (const m of this.ambientMotes) {
-      m.x = (m.x + m.vx + w) % w;
-      m.y = (m.y + m.vy + h) % h;
-      const pulse = 0.45 + 0.55 * Math.sin(this.time * 0.05 + m.phase);
-      ctx.globalAlpha = pulse * 0.8;
-      ctx.fillStyle = moteColor;
+    ctx.fillStyle = moteColor;
+    for (let i = 0; i < this.ambientMotes.length; i++) {
+      const m = this.ambientMotes[i];
+      m.x = (m.x + m.vx * dt + w) % w;
+      m.y = (m.y + m.vy * dt + h) % h;
+      ctx.globalAlpha = (0.45 + 0.55 * Math.sin(this.time * 0.05 + m.phase)) * 0.75;
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
+  }
+
+  drawBiomeBackdrop(biome) {
+    // Only draws fallback backdrop when static offscreen cache is unavailable
+    if (!this.cachedIslandCanvas) {
+      this.renderStaticBackdrop(biome);
+    }
   }
 
   getCachedIsland(gridW, gridH, layout, biome) {
@@ -274,6 +308,7 @@ class ArcadeView {
 
       const origCtx = this.ctx;
       this.ctx = offCtx;
+      this.renderStaticBackdrop(biome);
       this.renderRawDioramaIsland(gridW, gridH, layout, biome);
       this.ctx = origCtx;
 
@@ -289,9 +324,12 @@ class ArcadeView {
     const cached = this.getCachedIsland(gridW, gridH, layout, biome);
     if (cached && typeof this.ctx.drawImage === 'function') {
       this.ctx.drawImage(cached, 0, 0);
+      this.drawAmbientMotes(biome);
       return;
     }
+    this.renderStaticBackdrop(biome);
     this.renderRawDioramaIsland(gridW, gridH, layout, biome);
+    this.drawAmbientMotes(biome);
   }
 
   renderRawDioramaIsland(gridW, gridH, layout, biome) {
@@ -566,16 +604,15 @@ class ArcadeView {
       const ty = py - extrude + tileH / 2;
       const flicker = 0.8 + 0.2 * Math.sin(this.time * 0.25 + x * 3);
 
-      // Warm torch light glow
-      if (typeof ctx.createRadialGradient === 'function') {
-        const glow = ctx.createRadialGradient(tx, ty, 2, tx, ty, tileW * 0.85);
-        glow.addColorStop(0, `rgba(251, 146, 60, ${0.42 * flicker})`);
-        glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(tx, ty, tileW * 0.85, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      // Fast 2-layer translucent torch glow (zero per-frame gradient allocation)
+      ctx.fillStyle = `rgba(251, 146, 60, ${0.14 * flicker})`;
+      ctx.beginPath();
+      ctx.arc(tx, ty, tileW * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(253, 186, 116, ${0.22 * flicker})`;
+      ctx.beginPath();
+      ctx.arc(tx, ty, tileW * 0.38, 0, Math.PI * 2);
+      ctx.fill();
 
       // Brazier bowl
       ctx.fillStyle = '#b45309';
@@ -701,17 +738,15 @@ class ArcadeView {
     const spin = this.time * 0.05;
 
     ctx.save();
-    // Glowing ground aura
-    if (typeof ctx.createRadialGradient === 'function') {
-      const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, tileW * 0.48);
-      g.addColorStop(0, 'rgba(52, 211, 153, 0.85)');
-      g.addColorStop(0.6, 'rgba(6, 182, 212, 0.35)');
-      g.addColorStop(1, 'rgba(6, 182, 212, 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(cx, cy, tileW * 0.48, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    // Fast 2-layer glowing ground aura (zero per-frame gradient allocation)
+    ctx.fillStyle = 'rgba(6, 182, 212, 0.22)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, tileW * 0.46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(52, 211, 153, 0.48)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, tileW * 0.28, 0, Math.PI * 2);
+    ctx.fill();
 
     // Outer rune ring
     ctx.strokeStyle = '#34d399';
@@ -979,23 +1014,26 @@ class ArcadeView {
       ctx.restore();
     }
 
-    // Sparkle & burst particles
-    for (let i = this.particles.length - 1; i >= 0; i--) {
-      const p = this.particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += p.gravity;
-      p.life -= p.decay;
-      if (p.life <= 0) {
-        this.particles.splice(i, 1);
-        continue;
-      }
+    // Sparkle & burst particles (batched save/restore + dt scaling)
+    const dt = this.dt || 1;
+    if (this.particles.length > 0) {
       ctx.save();
-      ctx.globalAlpha = Math.min(1, p.life);
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * Math.min(1, p.life + 0.2), 0, Math.PI * 2);
-      ctx.fill();
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const p = this.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += p.gravity * dt;
+        p.life -= p.decay * dt;
+        if (p.life <= 0) {
+          this.particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = Math.min(1, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * Math.min(1, p.life + 0.2), 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
 
@@ -1023,8 +1061,9 @@ class ArcadeView {
   // -----------------------------------------------------------
   // Scene 1: Rune Coder (🌲 ป่าเอลฟ์โบราณ — Elven Glade)
   // -----------------------------------------------------------
-  renderRuneCoder(game) {
-    this.time++;
+  renderRuneCoder(game, dt = 1) {
+    this.dt = dt;
+    this.time += dt;
     const ctx = this.ctx;
     ctx.save();
 
@@ -1032,10 +1071,9 @@ class ArcadeView {
       const sx = (Math.random() - 0.5) * this.shakeMag;
       const sy = (Math.random() - 0.5) * this.shakeMag;
       ctx.translate(sx, sy);
-      this.shakeTime--;
+      this.shakeTime = Math.max(0, this.shakeTime - dt);
     }
 
-    this.drawBiomeBackdrop('elven_glade');
     const layout = this.computeBoardLayout(game.width, game.height, 112, 46);
     this.drawDioramaIsland(game.width, game.height, layout, 'elven_glade');
 
@@ -1058,12 +1096,13 @@ class ArcadeView {
     const hv = this.syncHeroTween(game);
     const gates = game.gates || (game.gate ? [game.gate] : []);
 
-    // Y-Depth Sorted Draw List (Painter's Algorithm)
+    // Y-Depth Sorted Draw List (Painter's Algorithm using cached wall coords)
     const drawables = [];
-    game.walls.forEach(w => {
-      const [wx, wy] = w.split(',').map(Number);
-      drawables.push({ sortY: wy, draw: () => this.drawElvenTree(wx, wy, layout) });
-    });
+    const parsedWalls = this.getParsedWalls(game.walls);
+    for (let i = 0; i < parsedWalls.length; i++) {
+      const w = parsedWalls[i];
+      drawables.push({ sortY: w.y, draw: () => this.drawElvenTree(w.x, w.y, layout) });
+    }
     gates.forEach(g => {
       drawables.push({ sortY: g.y + 0.05, draw: () => this.drawRuneGate(g, layout) });
     });
@@ -1170,31 +1209,30 @@ class ArcadeView {
   // -----------------------------------------------------------
   // Scene 2: Crystal Reflector (✨ หอคอยคริสตัลนภา — Astral Spire)
   // -----------------------------------------------------------
-  renderCrystalReflector(game) {
-    this.time++;
+  renderCrystalReflector(game, dt = 1) {
+    this.dt = dt;
+    this.time += dt;
     const ctx = this.ctx;
     ctx.save();
 
     if (this.shakeTime > 0) {
       ctx.translate((Math.random() - 0.5) * this.shakeMag, (Math.random() - 0.5) * this.shakeMag);
-      this.shakeTime--;
+      this.shakeTime = Math.max(0, this.shakeTime - dt);
     }
 
-    this.drawBiomeBackdrop('crystal_spire');
     const layout = this.computeBoardLayout(game.width, game.height, 76, 46);
     this.drawDioramaIsland(game.width, game.height, layout, 'crystal_spire');
 
     const hv = this.syncHeroTween(game);
     const beam = game.traceBeam();
 
-    // Build Y-Depth Sorted Draw List
+    // Build Y-Depth Sorted Draw List (using cached wall coords)
     const drawables = [];
 
-    if (game.walls) {
-      game.walls.forEach(w => {
-        const [wx, wy] = w.split(',').map(Number);
-        drawables.push({ sortY: wy, draw: () => this.drawCrystalSpireWall(wx, wy, layout) });
-      });
+    const parsedWalls = this.getParsedWalls(game.walls);
+    for (let i = 0; i < parsedWalls.length; i++) {
+      const w = parsedWalls[i];
+      drawables.push({ sortY: w.y, draw: () => this.drawCrystalSpireWall(w.x, w.y, layout) });
     }
 
     // Laser Emitter Pedestal
@@ -1370,18 +1408,17 @@ class ArcadeView {
     const baseY = offsetY + obelisk.y * tileH + tileH * 0.68;
 
     ctx.save();
-    // Energy Aura when beam hits or energized
+    // Energy Aura when beam hits or energized (fast 2-layer translucent circle)
     if (hitsObelisk || isEnergized) {
-      const auraR = tileW * 0.58 + Math.sin(this.time * 0.16) * 5;
-      if (typeof ctx.createRadialGradient === 'function') {
-        const g = ctx.createRadialGradient(cx, baseY - 18, 4, cx, baseY - 18, auraR);
-        g.addColorStop(0, isEnergized ? 'rgba(52, 211, 153, 0.85)' : 'rgba(250, 204, 21, 0.7)');
-        g.addColorStop(1, 'rgba(168, 85, 247, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(cx, baseY - 18, auraR, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const auraR = tileW * 0.56 + Math.sin(this.time * 0.16) * 4;
+      ctx.fillStyle = isEnergized ? 'rgba(52, 211, 153, 0.24)' : 'rgba(250, 204, 21, 0.22)';
+      ctx.beginPath();
+      ctx.arc(cx, baseY - 18, auraR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = isEnergized ? 'rgba(52, 211, 153, 0.45)' : 'rgba(250, 204, 21, 0.42)';
+      ctx.beginPath();
+      ctx.arc(cx, baseY - 18, auraR * 0.55, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Shadow
@@ -1472,17 +1509,17 @@ class ArcadeView {
   // -----------------------------------------------------------
   // Scene 3: Dungeon Relic (🏛️ วิหารทองคำโบราณ — Sun Temple)
   // -----------------------------------------------------------
-  renderDungeonRelic(game) {
-    this.time++;
+  renderDungeonRelic(game, dt = 1) {
+    this.dt = dt;
+    this.time += dt;
     const ctx = this.ctx;
     ctx.save();
 
     if (this.shakeTime > 0) {
       ctx.translate((Math.random() - 0.5) * this.shakeMag, (Math.random() - 0.5) * this.shakeMag);
-      this.shakeTime--;
+      this.shakeTime = Math.max(0, this.shakeTime - dt);
     }
 
-    this.drawBiomeBackdrop('sun_temple');
     const layout = this.computeBoardLayout(game.width, game.height, 76, 46);
     this.drawDioramaIsland(game.width, game.height, layout, 'sun_temple');
 
@@ -1495,15 +1532,16 @@ class ArcadeView {
     const hv = this.syncHeroTween(game);
     const torchSet = new Set((game.torches || []).map(t => `${t.x},${t.y}`));
 
-    // Y-Depth Sorted Drawables
+    // Y-Depth Sorted Drawables (using cached wall coords)
     const drawables = [];
-    game.walls.forEach(w => {
-      const [wx, wy] = w.split(',').map(Number);
+    const parsedWalls = this.getParsedWalls(game.walls);
+    for (let i = 0; i < parsedWalls.length; i++) {
+      const w = parsedWalls[i];
       drawables.push({
-        sortY: wy,
-        draw: () => this.drawTempleWall(wx, wy, layout, torchSet.has(w))
+        sortY: w.y,
+        draw: () => this.drawTempleWall(w.x, w.y, layout, torchSet.has(w.key))
       });
-    });
+    }
 
     game.chests.forEach(c => {
       const matched = game.targets.some(t => t.x === c.x && t.y === c.y && t.char === c.char);

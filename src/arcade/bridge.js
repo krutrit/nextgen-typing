@@ -263,7 +263,7 @@ const ArcadeBridge = {
 
     const canvas = document.getElementById('arcade-canvas');
     const view = new View(canvas);
-    const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(window.devicePixelRatio, 2) : 1;
+    const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(window.devicePixelRatio, 1.25) : 1;
     if (typeof view.resize === 'function') {
       view.resize(800, 560, dpr);
     }
@@ -576,11 +576,16 @@ const ArcadeBridge = {
       }
     }, { signal, capture: true });
 
-    // 60 FPS Diorama Render Loop
-    const loop = () => {
-      if (game.type === 'rune_coder') view.renderRuneCoder(game);
-      else if (game.type === 'crystal_reflector') view.renderCrystalReflector(game);
-      else if (game.type === 'dungeon_relic') view.renderDungeonRelic(game);
+    // Frame-Rate Independent Diorama Render Loop (Delta-Time scaled)
+    let lastFrameTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    const loop = (nowTs) => {
+      const now = typeof nowTs === 'number' ? nowTs : ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+      const dt = Math.min(2.5, Math.max(0.25, (now - lastFrameTime) / 16.667));
+      lastFrameTime = now;
+
+      if (game.type === 'rune_coder') view.renderRuneCoder(game, dt);
+      else if (game.type === 'crystal_reflector') view.renderCrystalReflector(game, dt);
+      else if (game.type === 'dungeon_relic') view.renderDungeonRelic(game, dt);
 
       this.animationFrameId = requestAnimationFrame(loop);
     };

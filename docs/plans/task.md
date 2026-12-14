@@ -46,3 +46,4 @@
 | Task 39: Full verification & GitHub Pages deployment | Completed | All 106/106 tests pass; build check clean; deployed to GitHub Pages |
 | Task 40: TDD RED/GREEN - Boost mechanical keyboard loudness with DynamicsCompressor | Completed | All 106/106 tests pass; boosted mechanical audio deployed to GitHub Pages |
 | Task 41: TDD RED/GREEN - Balance EN Shift frequency (Approach 1: Weighted & Word-Start Shift) | Completed | All 107/107 tests pass; stamped v1.57 (2026.12.14) and deployed |
+| Task 42: TDD RED/GREEN - Arcade Approach 1 (Static Backdrop+Island Cache, Zero-Blur, Wall Cache, Delta-Time) | Completed | All 109/109 tests pass; stamped v1.58 (2026.12.14) and deployed |

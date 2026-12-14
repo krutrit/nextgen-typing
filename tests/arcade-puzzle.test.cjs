@@ -388,3 +388,44 @@ test('Arcade Performance: Rune Coder playback step speed is fast and energetic (
   const stepMs = Number(match[1]);
   assert.ok(stepMs <= 160, `stepMs must be <= 160ms for fast energetic playback, got ${stepMs}ms`);
 });
+
+test('Arcade Performance: zero-blur CSS, capped DPR <= 1.25, and Delta-Time render loop', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const cssSrc = fs.readFileSync(path.join(__dirname, '../src/arcade/style.css'), 'utf-8');
+  const bridgeSrc = fs.readFileSync(path.join(__dirname, '../src/arcade/bridge.js'), 'utf-8');
+
+  assert.strictEqual(cssSrc.includes('backdrop-filter'), false, 'style.css must not use expensive backdrop-filter blur over 60fps canvas');
+  assert.ok(bridgeSrc.includes('Math.min(window.devicePixelRatio, 1.25)'), 'bridge.js must cap DPR at 1.25 to avoid 4x HiDPI overdraw');
+  assert.ok(bridgeSrc.includes('16.667') || bridgeSrc.includes('lastFrameTime'), 'bridge.js render loop must compute Delta-Time (dt) for frame-rate independent animation');
+});
+
+test('Arcade Performance: view.js caches parsed walls, avoids per-frame radial gradients on entities, and supports dt', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const viewSrc = fs.readFileSync(path.join(__dirname, '../src/arcade/view.js'), 'utf-8');
+  const ArcadeView = require('../src/arcade/view.js');
+
+  assert.ok(viewSrc.includes('getParsedWalls'), 'ArcadeView must cache parsed wall coordinates via getParsedWalls()');
+  // Entity draw helpers must not allocate createRadialGradient every frame
+  const torchBlock = viewSrc.slice(viewSrc.indexOf('drawTempleWall('), viewSrc.indexOf('drawFloatingKeyBadge('));
+  assert.strictEqual(torchBlock.includes('createRadialGradient'), false, 'drawTempleWall must not call createRadialGradient every frame');
+  const portalBlock = viewSrc.slice(viewSrc.indexOf('drawWarpPortal('), viewSrc.indexOf('drawRelicChest('));
+  assert.strictEqual(portalBlock.includes('createRadialGradient'), false, 'drawWarpPortal must not call createRadialGradient every frame');
+
+  // Verify dt advances view.time proportionally
+  const noop = () => {};
+  const gradMock = { addColorStop: noop };
+  const mockCtx = {
+    fillRect: noop, strokeRect: noop, fillText: noop, strokeText: noop,
+    save: noop, restore: noop, beginPath: noop, closePath: noop,
+    moveTo: noop, lineTo: noop, quadraticCurveTo: noop, arc: noop, rect: noop,
+    stroke: noop, fill: noop, setLineDash: noop, translate: noop, rotate: noop, scale: noop,
+    createLinearGradient: () => gradMock, createRadialGradient: () => gradMock,
+    measureText: () => ({ width: 40 })
+  };
+  const view = new ArcadeView({ getContext: () => mockCtx, width: 800, height: 560 });
+  const g = ArcadeCore.createRuneCoder({ lessonChars: ['ก', 'ด'], stage: 1, random: true });
+  view.renderRuneCoder(g, 2.0);
+  assert.equal(view.time, 2.0, 'renderRuneCoder(game, dt) must advance view.time by dt for frame-rate independence');
+});
