@@ -2,6 +2,9 @@
 // Powers "Pixel Wizard's Bastion" (wizard_bastion) in NextGen Typing Arcade.
 // Pure JS with zero DOM dependencies for deterministic unit testing and 60 FPS performance.
 
+(function () {
+'use strict';
+
 const VIEW_W = 640;
 const VIEW_H = 360;
 const GROUND_Y = 288;
@@ -887,3 +890,4 @@ if (typeof module !== 'undefined' && module.exports) {
 if (typeof window !== 'undefined') {
   window.ArcadeMouseQuest = ArcadeMouseQuest;
 }
+})();

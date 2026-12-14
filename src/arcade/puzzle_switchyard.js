@@ -2,6 +2,9 @@
 // Powers "สถานีรถไฟลอยฟ้า (Pixel Switchyard)" (pixel_switchyard) in NextGen Typing Arcade.
 // Pure JS with zero DOM dependencies for deterministic unit testing and 60 FPS performance.
 
+(function () {
+'use strict';
+
 const VIEW_W = 640;
 const VIEW_H = 360;
 const LANE_YS = [110, 180, 250];
@@ -1115,3 +1118,4 @@ if (typeof module !== 'undefined' && module.exports) {
 if (typeof window !== 'undefined') {
   window.ArcadePuzzleSwitchyard = ArcadePuzzleSwitchyard;
 }
+})();

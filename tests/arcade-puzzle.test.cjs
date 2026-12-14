@@ -852,3 +852,180 @@ test('ArcadeBridge Auto-Fullscreen: enters fullscreen on launchGame, syncs butto
   assert.equal(exitedCallbackCalled, true, 'onExit callback must be invoked on close');
   assert.equal(ArcadeBridge.activeSession, null, 'activeSession must be cleared on close');
 });
+
+test('Browser global scope: all index.html arcade scripts load without SyntaxError and launch all 9 distinct games', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const vm = require('node:vm');
+
+  const rootDir = path.join(__dirname, '..');
+  const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+
+  // Parse all <script src="src/arcade/..."> tags from index.html in exact order
+  const scriptRegex = /<script\s+[^>]*src=["'](src\/arcade\/[^"'?]+)(?:\?[^"']*)?["'][^>]*><\/script>/gi;
+  const scriptRelPaths = [];
+  let match;
+  while ((match = scriptRegex.exec(indexHtml)) !== null) {
+    scriptRelPaths.push(match[1]);
+  }
+
+  assert.ok(scriptRelPaths.length >= 10, `Expected at least 10 arcade scripts in index.html, found ${scriptRelPaths.length}`);
+
+  const mockGrad = { addColorStop: () => {} };
+  const mockCtx = {
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    lineCap: 'butt',
+    lineJoin: 'miter',
+    font: '',
+    textAlign: 'left',
+    textBaseline: 'alphabetic',
+    globalAlpha: 1,
+    shadowColor: '',
+    shadowBlur: 0,
+    imageSmoothingEnabled: false,
+    fillRect: () => {},
+    strokeRect: () => {},
+    clearRect: () => {},
+    fillText: () => {},
+    strokeText: () => {},
+    measureText: () => ({ width: 20 }),
+    save: () => {},
+    restore: () => {},
+    translate: () => {},
+    scale: () => {},
+    rotate: () => {},
+    beginPath: () => {},
+    closePath: () => {},
+    moveTo: () => {},
+    lineTo: () => {},
+    quadraticCurveTo: () => {},
+    bezierCurveTo: () => {},
+    arc: () => {},
+    ellipse: () => {},
+    rect: () => {},
+    roundRect: () => {},
+    clip: () => {},
+    stroke: () => {},
+    fill: () => {},
+    setLineDash: () => {},
+    createLinearGradient: () => mockGrad,
+    createRadialGradient: () => mockGrad
+  };
+
+  const makeMockEl = (id = '') => ({
+    id,
+    className: '',
+    innerHTML: '',
+    textContent: '',
+    style: {},
+    width: 640,
+    height: 360,
+    onclick: null,
+    getContext: () => mockCtx,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 640, height: 360 }),
+    querySelectorAll: () => [],
+    querySelector: () => null,
+    appendChild: () => {},
+    remove: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {}
+  });
+
+  const mockCanvas = makeMockEl('arcade-canvas');
+
+  // Shared browser-like global sandbox with NO module / exports
+  const sandbox = {
+    console,
+    Math,
+    Date,
+    Array,
+    Object,
+    String,
+    Number,
+    Boolean,
+    RegExp,
+    Error,
+    Map,
+    Set,
+    JSON,
+    Promise,
+    parseInt,
+    parseFloat,
+    isNaN,
+    isFinite,
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    setInterval: () => 1,
+    clearInterval: () => {},
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame: () => {},
+    performance: { now: () => 0 },
+    AbortController: global.AbortController,
+    document: {
+      fullscreenElement: null,
+      webkitFullscreenElement: null,
+      documentElement: makeMockEl('html'),
+      body: { appendChild: () => {} },
+      createElement: () => makeMockEl('div'),
+      getElementById: (id) => (id === 'arcade-canvas' ? mockCanvas : makeMockEl(id)),
+      addEventListener: () => {},
+      removeEventListener: () => {}
+    },
+    addEventListener: () => {},
+    removeEventListener: () => {}
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  sandbox.self = sandbox;
+
+  const context = vm.createContext(sandbox);
+
+  // Load every arcade script in exact index.html order into ONE shared browser global scope
+  for (const relPath of scriptRelPaths) {
+    const fullPath = path.join(rootDir, relPath);
+    const code = fs.readFileSync(fullPath, 'utf8');
+    vm.runInContext(code, context, { filename: relPath });
+  }
+
+  // Verify all expected globals registered cleanly on window
+  assert.ok(sandbox.ArcadeCore, 'window.ArcadeCore must be defined');
+  assert.ok(sandbox.ArcadePlatformer, 'window.ArcadePlatformer must be defined');
+  assert.ok(sandbox.ArcadeMouseQuest, 'window.ArcadeMouseQuest must be defined');
+  assert.ok(sandbox.ArcadePuzzleSteamPipe, 'window.ArcadePuzzleSteamPipe must be defined');
+  assert.ok(sandbox.ArcadePuzzleCounterweight, 'window.ArcadePuzzleCounterweight must be defined');
+  assert.ok(sandbox.ArcadePuzzlePrism, 'window.ArcadePuzzlePrism must be defined');
+  assert.ok(sandbox.ArcadePuzzleCodeBot, 'window.ArcadePuzzleCodeBot must be defined');
+  assert.ok(sandbox.ArcadePuzzleSwitchyard, 'window.ArcadePuzzleSwitchyard must be defined');
+  assert.ok(sandbox.ArcadeView, 'window.ArcadeView must be defined');
+  assert.ok(sandbox.ArcadeBridge, 'window.ArcadeBridge must be defined');
+
+  const Bridge = sandbox.ArcadeBridge;
+  const lessonChars = ['ก', 'ด', 'า', 'ส'];
+
+  const expectedGames = [
+    { key: 'rune_coder', check: (s) => assert.equal(s.game.submode, 'mario_platformer') },
+    { key: 'crystal_reflector', check: (s) => assert.equal(s.game.submode, 'shmup_shooter') },
+    { key: 'dungeon_relic', check: (s) => assert.equal(s.game.submode, 'minecart_runner') },
+    { key: 'wizard_bastion', check: (s) => assert.equal(s.game.mode, 'mouse_arcade') },
+    { key: 'steam_pipe', check: (s) => { assert.equal(s.game.mode, 'puzzle_16bit'); assert.equal(s.activePuzzleMod, sandbox.ArcadePuzzleSteamPipe); } },
+    { key: 'counterweight_bridge', check: (s) => { assert.equal(s.game.mode, 'puzzle_16bit'); assert.equal(s.activePuzzleMod, sandbox.ArcadePuzzleCounterweight); } },
+    { key: 'prism_cavern', check: (s) => { assert.equal(s.game.mode, 'puzzle_16bit'); assert.equal(s.activePuzzleMod, sandbox.ArcadePuzzlePrism); } },
+    { key: 'codebot_steps', check: (s) => { assert.equal(s.game.mode, 'puzzle_16bit'); assert.equal(s.activePuzzleMod, sandbox.ArcadePuzzleCodeBot); } },
+    { key: 'pixel_switchyard', check: (s) => { assert.equal(s.game.mode, 'puzzle_16bit'); assert.equal(s.activePuzzleMod, sandbox.ArcadePuzzleSwitchyard); } }
+  ];
+
+  const launchedKeys = new Set();
+  for (const spec of expectedGames) {
+    Bridge.launchGame(spec.key, lessonChars);
+    assert.ok(Bridge.activeSession, `launchGame('${spec.key}') must create activeSession`);
+    assert.equal(Bridge.activeSession.gameKey, spec.key);
+    assert.ok(Bridge.activeSession.game, `launchGame('${spec.key}') must create game instance`);
+    spec.check(Bridge.activeSession);
+    launchedKeys.add(spec.key);
+    Bridge.dispose();
+  }
+
+  assert.equal(launchedKeys.size, 9, 'All 9 distinct games must launch cleanly');
+});

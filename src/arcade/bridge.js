@@ -475,7 +475,7 @@ const ArcadeBridge = {
       activePuzzleMod = puzzleMod;
     } else if (gameKey === 'wizard_bastion' && MouseQuest && typeof MouseQuest.createGame === 'function') {
       game = MouseQuest.createGame(chars, 1);
-    } else if (Platformer && typeof Platformer.createGame === 'function') {
+    } else if (['rune_coder', 'crystal_reflector', 'dungeon_relic'].includes(gameKey) && Platformer && typeof Platformer.createGame === 'function') {
       game = Platformer.createGame(gameKey, { lessonChars: chars, stage: 1 });
     } else if (gameKey === 'rune_coder') {
       game = Core.createRuneCoder({ lessonChars: chars, stage: 1, random: true });

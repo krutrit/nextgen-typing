@@ -5,6 +5,9 @@
 //   3. dungeon_relic     -> 'minecart_runner'  (Donkey Kong Country-style High-Speed Minecart Runner + Duck + Relic Gates)
 // Pure JS with zero DOM dependencies for deterministic unit testing and 60 FPS performance.
 
+(function () {
+'use strict';
+
 const VIEW_W = 640;
 const VIEW_H = 360;
 const GROUND_Y = 290;
@@ -1164,3 +1167,4 @@ if (typeof module !== 'undefined' && module.exports) {
 if (typeof window !== 'undefined') {
   window.ArcadePlatformer = ArcadePlatformer;
 }
+})();
