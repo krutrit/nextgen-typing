@@ -717,3 +717,138 @@ test('ArcadeBridge & index.html: wires all 5 16-bit Side-View Puzzle modules cle
   ArcadeBridge.dispose();
   delete global.window.ArcadePuzzleSteamPipe;
 });
+
+test('ArcadeBridge Auto-Fullscreen: enters fullscreen on launchGame, syncs button label, handles rejection, and exits cleanly on close', async () => {
+  const ArcadeCore = require('../src/arcade/core.js');
+  const ArcadeView = require('../src/arcade/view.js');
+  const ArcadeBridge = require('../src/arcade/bridge.js');
+
+  assert.equal(typeof ArcadeBridge.requestAutoFullscreen, 'function', 'ArcadeBridge must expose requestAutoFullscreen()');
+
+  global.ArcadeCore = ArcadeCore;
+  global.ArcadeView = ArcadeView;
+
+  const mockCtx = {
+    fillRect: () => {}, strokeRect: () => {}, fillText: () => {}, strokeText: () => {},
+    save: () => {}, restore: () => {}, beginPath: () => {}, closePath: () => {},
+    moveTo: () => {}, lineTo: () => {}, arc: () => {}, stroke: () => {}, fill: () => {},
+    setLineDash: () => {}, roundRect: () => {}, rect: () => {}
+  };
+  const mockCanvas = {
+    getContext: () => mockCtx,
+    width: 640,
+    height: 360,
+    classList: { add: () => {}, remove: () => {} }
+  };
+
+  let fsRequestedOn = null;
+  let fsRequestCalls = 0;
+  let exitFsCalls = 0;
+  let fsMode = 'resolve'; // 'resolve' | 'reject' | 'throw'
+  const docListeners = {};
+  const createdContainers = [];
+  const elementsById = {
+    'arcade-canvas': mockCanvas,
+    'arcade-btn-fullscreen': { id: 'arcade-btn-fullscreen', textContent: '⛶ เต็มจอ', onclick: null },
+    'arcade-btn-lobby': { id: 'arcade-btn-lobby', onclick: null },
+    'arcade-game-exit': { id: 'arcade-game-exit', onclick: null },
+    'arcade-btn-reset': { id: 'arcade-btn-reset', onclick: null },
+    'arcade-btn-shuffle': { id: 'arcade-btn-shuffle', onclick: null },
+    'arcade-stage-pill': { id: 'arcade-stage-pill', textContent: '' },
+    'arcade-stars-pill': { id: 'arcade-stars-pill', textContent: '' }
+  };
+
+  const makeMockContainer = () => {
+    const el = {
+      id: '',
+      className: '',
+      innerHTML: '',
+      style: {},
+      querySelectorAll: () => [],
+      appendChild: () => {},
+      remove: () => {},
+      requestFullscreen() {
+        fsRequestCalls++;
+        fsRequestedOn = el;
+        if (fsMode === 'throw') throw new Error('Fullscreen blocked');
+        if (fsMode === 'reject') return Promise.reject(new Error('Fullscreen denied'));
+        global.document.fullscreenElement = el;
+        return Promise.resolve();
+      }
+    };
+    createdContainers.push(el);
+    return el;
+  };
+
+  global.document = {
+    fullscreenElement: null,
+    webkitFullscreenElement: null,
+    documentElement: {
+      requestFullscreen() {
+        fsRequestCalls++;
+        fsRequestedOn = global.document.documentElement;
+        return Promise.resolve();
+      }
+    },
+    createElement: () => makeMockContainer(),
+    body: { appendChild: () => {} },
+    getElementById: (id) => elementsById[id] || { id, textContent: '', remove: () => {}, onclick: null },
+    addEventListener: (ev, fn) => { docListeners[ev] = fn; },
+    removeEventListener: () => {},
+    exitFullscreen() {
+      exitFsCalls++;
+      global.document.fullscreenElement = null;
+      return Promise.reject(new Error('Exit fullscreen rejected safely'));
+    }
+  };
+  global.window = {
+    addEventListener: () => {},
+    removeEventListener: () => {}
+  };
+  global.requestAnimationFrame = () => 1;
+  global.cancelAnimationFrame = () => {};
+
+  // 1. launchGame auto-requests fullscreen on the mounted overlay container
+  let exitedCallbackCalled = false;
+  ArcadeBridge.launchGame('rune_coder', ['ก', 'ด'], () => { exitedCallbackCalled = true; });
+  assert.equal(fsRequestCalls, 1, 'launchGame must automatically request fullscreen once');
+  assert.equal(fsRequestedOn, createdContainers[0], 'requestFullscreen must target the mounted game overlay container');
+
+  // 2. Already in fullscreen -> requestAutoFullscreen returns false without re-requesting
+  assert.equal(ArcadeBridge.requestAutoFullscreen(createdContainers[0]), false, 'Should return false when already in fullscreen');
+  assert.equal(fsRequestCalls, 1, 'Should not call requestFullscreen again when already fullscreen');
+
+  // 3. fullscreenchange syncs button label between ⤢ ย่อจอ and ⛶ เต็มจอ
+  assert.equal(typeof docListeners.fullscreenchange, 'function', 'launchGame must attach fullscreenchange listener on document');
+  global.document.fullscreenElement = createdContainers[0];
+  docListeners.fullscreenchange();
+  assert.equal(elementsById['arcade-btn-fullscreen'].textContent, '⤢ ย่อจอ', 'Button label must show ⤢ ย่อจอ in fullscreen');
+
+  global.document.fullscreenElement = null;
+  docListeners.fullscreenchange();
+  assert.equal(elementsById['arcade-btn-fullscreen'].textContent, '⛶ เต็มจอ', 'Button label must show ⛶ เต็มจอ after exiting fullscreen');
+
+  // 4. Switching to lobby does NOT force exitFullscreen prematurely
+  global.document.fullscreenElement = createdContainers[0];
+  elementsById['arcade-btn-lobby'].onclick();
+  assert.equal(exitFsCalls, 0, 'Switching to lobby should not force exitFullscreen');
+  ArcadeBridge.closeLobby();
+
+  // 5. Rejected Promise and sync throw from requestFullscreen never throw unhandled errors
+  global.document.fullscreenElement = null;
+  fsMode = 'reject';
+  assert.doesNotThrow(() => ArcadeBridge.launchGame('rune_coder', ['ก', 'ด'], () => { exitedCallbackCalled = true; }));
+  await new Promise((r) => setImmediate(r)); // flush microtasks to ensure no unhandledRejection
+
+  fsMode = 'throw';
+  assert.doesNotThrow(() => ArcadeBridge.requestAutoFullscreen(createdContainers[createdContainers.length - 1]));
+
+  // 6. Clicking close button (✕ ออกจากเกม) cleanly exits fullscreen (even if exitFullscreen rejects)
+  global.document.fullscreenElement = createdContainers[createdContainers.length - 1];
+  assert.equal(typeof elementsById['arcade-game-exit'].onclick, 'function');
+  elementsById['arcade-game-exit'].onclick();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(exitFsCalls, 1, 'Clicking arcade-game-exit must call document.exitFullscreen()');
+  assert.equal(exitedCallbackCalled, true, 'onExit callback must be invoked on close');
+  assert.equal(ArcadeBridge.activeSession, null, 'activeSession must be cleared on close');
+});

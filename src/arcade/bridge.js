@@ -201,6 +201,48 @@ const ArcadeBridge = {
   playbackTimers: [],
   clientToVirtual,
 
+  requestAutoFullscreen(targetEl) {
+    if (typeof document === 'undefined') return false;
+    if (document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement) {
+      return false;
+    }
+    const candidates = [targetEl, document.documentElement].filter(Boolean);
+    for (const el of candidates) {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (typeof req === 'function') {
+        try {
+          const res = req.call(el);
+          if (res && typeof res.catch === 'function') {
+            res.catch(() => {});
+          }
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+    }
+    return false;
+  },
+
+  exitFullscreenSafe() {
+    if (typeof document === 'undefined') return false;
+    const isFs = Boolean(
+      document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement
+    );
+    if (!isFs) return false;
+    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (typeof exit !== 'function') return false;
+    try {
+      const res = exit.call(document);
+      if (res && typeof res.catch === 'function') {
+        res.catch(() => {});
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  },
+
   // Open 2.5D Fantasy Realm Lobby Selector
   openLobby(lessonChars = ['ก', 'ด', 'า', 'ส'], onExit = null) {
     this.closeLobby();
@@ -366,6 +408,7 @@ const ArcadeBridge = {
     const closeBtn = document.getElementById('arcade-lobby-close');
     if (closeBtn) {
       closeBtn.onclick = () => {
+        this.exitFullscreenSafe();
         this.closeLobby();
         if (typeof onExit === 'function') onExit();
       };
@@ -376,6 +419,7 @@ const ArcadeBridge = {
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Escape') {
           e.stopImmediatePropagation();
+          this.exitFullscreenSafe();
           this.closeLobby();
           if (typeof onExit === 'function') onExit();
         }
@@ -409,7 +453,7 @@ const ArcadeBridge = {
 
   // Launch 2.5D MMORPG Puzzle Game Session
   launchGame(gameKey, lessonChars, onExit) {
-    this.dispose();
+    this.dispose({ keepFullscreen: true });
 
     const Core = typeof ArcadeCore !== 'undefined' ? ArcadeCore : (typeof window !== 'undefined' ? window.ArcadeCore : null);
     const Platformer = typeof ArcadePlatformer !== 'undefined' ? ArcadePlatformer : (typeof window !== 'undefined' ? window.ArcadePlatformer : null);
@@ -475,6 +519,7 @@ const ArcadeBridge = {
     `;
 
     document.body.appendChild(container);
+    this.requestAutoFullscreen(container);
 
     const canvas = document.getElementById('arcade-canvas');
     const view = new View(canvas);
@@ -561,7 +606,7 @@ const ArcadeBridge = {
       const lobbyBtn = document.getElementById('arcade-win-lobby-btn');
       if (lobbyBtn) {
         lobbyBtn.onclick = () => {
-          this.dispose();
+          this.dispose({ keepFullscreen: true });
           this.openLobby(chars, onExit);
         };
       }
@@ -660,28 +705,38 @@ const ArcadeBridge = {
     if (resetBtn) resetBtn.onclick = resetCurrentStage;
     const shuffleBtn = document.getElementById('arcade-btn-shuffle');
     if (shuffleBtn) shuffleBtn.onclick = shuffleStage;
+    const isFullscreenActive = () => (
+      typeof document !== 'undefined' &&
+      Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement)
+    );
+    const syncFullscreenBtn = () => {
+      const btn = document.getElementById('arcade-btn-fullscreen');
+      if (!btn) return;
+      btn.textContent = isFullscreenActive() ? '⤢ ย่อจอ' : '⛶ เต็มจอ';
+    };
+
     const fsBtn = document.getElementById('arcade-btn-fullscreen');
     if (fsBtn) {
       fsBtn.onclick = () => {
-        try {
-          if (document.fullscreenElement) {
-            if (typeof document.exitFullscreen === 'function') document.exitFullscreen();
-          } else if (typeof container.requestFullscreen === 'function') {
-            container.requestFullscreen();
-          }
-        } catch (_) {}
+        if (isFullscreenActive()) {
+          this.exitFullscreenSafe();
+        } else {
+          this.requestAutoFullscreen(container);
+        }
+        syncFullscreenBtn();
       };
     }
     const lobbyBtn = document.getElementById('arcade-btn-lobby');
     if (lobbyBtn) {
       lobbyBtn.onclick = () => {
-        this.dispose();
+        this.dispose({ keepFullscreen: true });
         this.openLobby(chars, onExit);
       };
     }
     const exitBtn = document.getElementById('arcade-game-exit');
     if (exitBtn) {
       exitBtn.onclick = () => {
+        this.exitFullscreenSafe();
         this.dispose();
         if (typeof onExit === 'function') onExit();
       };
@@ -690,6 +745,11 @@ const ArcadeBridge = {
     // Bind isolated capture-phase keyboard listener
     this.abortController = new AbortController();
     const { signal } = this.abortController;
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('fullscreenchange', syncFullscreenBtn, { signal });
+      document.addEventListener('webkitfullscreenchange', syncFullscreenBtn, { signal });
+    }
+    syncFullscreenBtn();
     const keysHeld = { left: false, right: false, up: false, down: false, jump: false, fire: false };
 
     if (game.mode === 'mouse_arcade' && canvas && typeof canvas.addEventListener === 'function') {
@@ -836,6 +896,7 @@ const ArcadeBridge = {
       }
 
       if (e.code === 'Escape') {
+        this.exitFullscreenSafe();
         this.dispose();
         if (typeof onExit === 'function') onExit();
         return;
@@ -1168,7 +1229,7 @@ const ArcadeBridge = {
     this.animationFrameId = requestAnimationFrame(loop);
   },
 
-  dispose() {
+  dispose(options = {}) {
     this.clearPlaybackTimers();
     this.activeSession = null;
     this.isLobbyOpen = false;
@@ -1184,8 +1245,8 @@ const ArcadeBridge = {
       if (typeof document !== 'undefined') {
         const canvas = document.getElementById('arcade-canvas');
         if (canvas && canvas.classList) canvas.classList.remove('arcade-canvas--aim');
-        if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
-          document.exitFullscreen();
+        if (!options || !options.keepFullscreen) {
+          this.exitFullscreenSafe();
         }
       }
     } catch (_) {}
