@@ -70,9 +70,9 @@ const ArcadeSFX = {
 };
 
 const GAME_META = {
-  rune_coder: { icon: '⚔️', name: 'วงกตศิลาจารึก', biome: '🌲 ป่าเอลฟ์โบราณ' },
-  crystal_reflector: { icon: '🔮', name: 'หอคอยกระจกสะท้อน', biome: '✨ หอคอยคริสตัลนภา' },
-  dungeon_relic: { icon: '📦', name: 'หีบสมบัติวงเวท', biome: '🏛️ วิหารทองคำโบราณ' }
+  rune_coder: { icon: '🌲', name: 'นักผจญภัยป่าเอลฟ์', biome: '🍄 Super Mario 16-Bit' },
+  crystal_reflector: { icon: '⚡', name: 'ฮีโร่หอคอยคริสตัล', biome: '🔮 Mega Man X 16-Bit' },
+  dungeon_relic: { icon: '🏛️', name: 'นักวิ่งวิหารทองคำ', biome: '💨 Sonic 16-Bit' }
 };
 
 function resolveTypedChar(e, expectedChars = []) {
@@ -131,34 +131,34 @@ const ArcadeBridge = {
         </div>
 
         <div class="arcade-grid">
-          <!-- Game 1: Rune Coder -->
+          <!-- Game 1: Elven Mario Side-Scroller -->
           <div class="arcade-card arcade-card--elven" data-game="rune_coder">
-            <span class="arcade-badge">16-BIT SCRATCH</span>
-            <div class="arcade-icon-pedestal">⚔️</div>
-            <div class="arcade-name">วงกตศิลาจารึก</div>
-            <div class="arcade-biome">🌲 ป่าเอลฟ์ 16-Bit</div>
-            <div class="arcade-desc">วางแผนป้อนคำสั่งลูกศรล่วงหน้า พิมพ์อักขระร่ายเวทปลดประตู แล้วเคาะ Spacebar รันโปรแกรม</div>
-            <div class="arcade-tag">⬆⬇⬅➡ + อักษร + Space</div>
+            <span class="arcade-badge">16-BIT MARIO</span>
+            <div class="arcade-icon-pedestal">🌲</div>
+            <div class="arcade-name">นักผจญภัยป่าเอลฟ์</div>
+            <div class="arcade-biome">🍄 Side-Scrolling 16-Bit</div>
+            <div class="arcade-desc">วิ่งกระโดดเก็บเหรียญข้ามเหว พิมพ์อักษรบทเรียนยิงพลังเวทปราบสไลม์ แล้ววิ่งเข้าธงเส้นชัย!</div>
+            <div class="arcade-tag">⬅➡ + Space + พิมพ์อักษร</div>
           </div>
 
-          <!-- Game 2: Crystal Reflector -->
+          <!-- Game 2: Crystal Mega Man X Side-Scroller -->
           <div class="arcade-card arcade-card--crystal" data-game="crystal_reflector">
-            <span class="arcade-badge">16-BIT OPTICS</span>
-            <div class="arcade-icon-pedestal">🔮</div>
-            <div class="arcade-name">หอคอยกระจกสะท้อน</div>
-            <div class="arcade-biome">✨ หอคอยคริสตัล 16-Bit</div>
-            <div class="arcade-desc">บังคับจอมเวทเดินไปใกล้กระจก เคาะ Spacebar หมุนมุมสะท้อนแสง พิมพ์อักขระปลุกเสาโอเบลิสก์</div>
-            <div class="arcade-tag">⬆⬇⬅➡ + Space + อักษร</div>
+            <span class="arcade-badge">16-BIT MEGA X</span>
+            <div class="arcade-icon-pedestal">⚡</div>
+            <div class="arcade-name">ฮีโร่หอคอยคริสตัล</div>
+            <div class="arcade-biome">🔮 Side-Scrolling 16-Bit</div>
+            <div class="arcade-desc">กระโดดไต่แท่นลอยฟ้าในหอคอยคริสตัล พิมพ์อักษรยิงลำแสง Buster ทำลายโดรนป้องกัน!</div>
+            <div class="arcade-tag">⬅➡ + Space + พิมพ์อักษร</div>
           </div>
 
-          <!-- Game 3: Dungeon Relic -->
+          <!-- Game 3: Sun Temple Sonic Side-Scroller -->
           <div class="arcade-card arcade-card--temple" data-game="dungeon_relic">
-            <span class="arcade-badge">16-BIT SOKOBAN</span>
-            <div class="arcade-icon-pedestal">📦</div>
-            <div class="arcade-name">หีบสมบัติวงเวท</div>
-            <div class="arcade-biome">🏛️ วิหารทองคำ 16-Bit</div>
-            <div class="arcade-desc">พิมพ์อักขระปลดโซ่ตรวน ผลักหีบสมบัติเข้าสู่วงเวททองคำ เคาะ Spacebar ย้อนเวลาเมื่อเดินพลาด</div>
-            <div class="arcade-tag">⬆⬇⬅➡ + อักษร + Space</div>
+            <span class="arcade-badge">16-BIT SONIC</span>
+            <div class="arcade-icon-pedestal">🏛️</div>
+            <div class="arcade-name">นักวิ่งวิหารทองคำ</div>
+            <div class="arcade-biome">💨 Side-Scrolling 16-Bit</div>
+            <div class="arcade-desc">วิ่งตะลุยเหยียบแท่นสปริงเด้งสูง เก็บเหรียญทอง พิมพ์อักษรปลดผนึกหีบสมบัติสู่วิหาร!</div>
+            <div class="arcade-tag">⬅➡ + Space + พิมพ์อักษร</div>
           </div>
         </div>
       </div>
@@ -215,16 +215,19 @@ const ArcadeBridge = {
     this.dispose();
 
     const Core = typeof ArcadeCore !== 'undefined' ? ArcadeCore : (typeof window !== 'undefined' ? window.ArcadeCore : null);
+    const Platformer = typeof ArcadePlatformer !== 'undefined' ? ArcadePlatformer : (typeof window !== 'undefined' ? window.ArcadePlatformer : null);
     const View = typeof ArcadeView !== 'undefined' ? ArcadeView : (typeof window !== 'undefined' ? window.ArcadeView : null);
 
-    if (!Core || !View) {
+    if ((!Core && !Platformer) || !View) {
       if (typeof alert === 'function') alert('⚠️ ไม่พบเอนจินเกม กำลังโหลดข้อมูล กรุณาลองใหม่อีกครั้ง');
       return;
     }
 
     const chars = (Array.isArray(lessonChars) && lessonChars.length > 0) ? lessonChars : ['ก', 'ด', 'า', 'ส'];
     let game;
-    if (gameKey === 'rune_coder') {
+    if (Platformer && typeof Platformer.createGame === 'function') {
+      game = Platformer.createGame(gameKey, { lessonChars: chars, stage: 1 });
+    } else if (gameKey === 'rune_coder') {
       game = Core.createRuneCoder({ lessonChars: chars, stage: 1, random: true });
     } else if (gameKey === 'crystal_reflector') {
       game = Core.createCrystalReflector({ lessonChars: chars, stage: 1, random: true });
@@ -464,6 +467,13 @@ const ArcadeBridge = {
     // Bind isolated capture-phase keyboard listener
     this.abortController = new AbortController();
     const { signal } = this.abortController;
+    const keysHeld = { left: false, right: false, jump: false };
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowLeft') keysHeld.left = false;
+      else if (e.code === 'ArrowRight') keysHeld.right = false;
+      else if (e.code === 'Space' || e.code === 'ArrowUp') keysHeld.jump = false;
+    }, { signal, capture: true });
 
     window.addEventListener('keydown', (e) => {
       if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
@@ -481,6 +491,38 @@ const ArcadeBridge = {
       if (game.status === 'won') {
         if (e.code === 'Space' || e.code === 'Enter') {
           advanceToNextStage();
+        }
+        return;
+      }
+
+      // ---------------------------------------------
+      // 16-bit Side-Scrolling Platformer Controls
+      // ---------------------------------------------
+      if (game.mode === 'platformer') {
+        if (game.status === 'lost') {
+          if (e.code === 'Space' || e.code === 'Enter') {
+            resetCurrentStage();
+          }
+          return;
+        }
+        if (e.code === 'ArrowLeft') { keysHeld.left = true; return; }
+        if (e.code === 'ArrowRight') { keysHeld.right = true; return; }
+        if (e.code === 'Space' || e.code === 'ArrowUp') { keysHeld.jump = true; return; }
+
+        if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const activeChars = (game.targets || []).filter(t => !t.defeated).map(t => t.char);
+          const ch = resolveTypedChar(e, activeChars);
+          if (ch) {
+            const cast = game.castSpell(ch);
+            if (cast && cast.hit && cast.target) {
+              const sx = Math.round(cast.target.x - game.cameraX + cast.target.w / 2);
+              const sy = Math.round(cast.target.y + cast.target.h / 2);
+              ArcadeSFX.unlock();
+              view.spawnRing(sx, sy, '#fde047', 34);
+              view.spawnBurst(sx, sy, '#f472b6', 14, 3.2);
+              view.spawnPopup(sx, sy - 16, `✨ '${ch}' +100`, '#fde047');
+            }
+          }
         }
         return;
       }
@@ -601,7 +643,20 @@ const ArcadeBridge = {
       const dt = Math.min(2.5, Math.max(0.25, (now - lastFrameTime) / 16.667));
       lastFrameTime = now;
 
-      if (game.type === 'rune_coder') view.renderRuneCoder(game, dt);
+      if (game.mode === 'platformer') {
+        const ev = game.update(keysHeld, dt);
+        if (ev.jumped) ArcadeSFX.step();
+        if (ev.bounced) ArcadeSFX.rotate();
+        if (ev.coin) ArcadeSFX.queue();
+        if (ev.damaged) {
+          ArcadeSFX.bump();
+          view.triggerShake(6, 12);
+        }
+        if (ev.won && !session.victoryShown) {
+          showVictoryOverlay();
+        }
+        view.renderPlatformer(game, dt);
+      } else if (game.type === 'rune_coder') view.renderRuneCoder(game, dt);
       else if (game.type === 'crystal_reflector') view.renderCrystalReflector(game, dt);
       else if (game.type === 'dungeon_relic') view.renderDungeonRelic(game, dt);
 

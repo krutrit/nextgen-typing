@@ -1483,6 +1483,282 @@ class ArcadeView {
     ctx.textBaseline = 'middle';
     ctx.fillText(target.char, cx, cy + 1);
   }
+
+  // -----------------------------------------------------------
+  // 16-bit Side-Scrolling Platformer with 3-Layer Parallax
+  // -----------------------------------------------------------
+  drawParallaxBackground(biome, camX) {
+    const ctx = this.ctx;
+    const w = this.logicalW;
+    const h = this.logicalH;
+
+    const themes = {
+      elven_glade: {
+        skyTop: '#1e3a8a', skyBot: '#38bdf8',
+        farHill: '#1d4ed8', midHill: '#15803d', midDetail: '#166534',
+        cloud: '#f0f9ff', sun: '#fef08a'
+      },
+      crystal_spire: {
+        skyTop: '#090721', skyBot: '#312e81',
+        farHill: '#1e1b4b', midHill: '#4c1d95', midDetail: '#6d28d9',
+        cloud: '#c084fc', sun: '#e0f2fe'
+      },
+      sun_temple: {
+        skyTop: '#7c2d12', skyBot: '#f59e0b',
+        farHill: '#9a3412', midHill: '#b45309', midDetail: '#78350f',
+        cloud: '#fed7aa', sun: '#fef9c3'
+      }
+    };
+    const t = themes[biome] || themes.elven_glade;
+
+    // Layer 0: 16-bit banded sky
+    if (typeof ctx.createLinearGradient === 'function') {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, t.skyTop);
+      g.addColorStop(1, t.skyBot);
+      ctx.fillStyle = g;
+    } else {
+      ctx.fillStyle = t.skyTop;
+    }
+    ctx.fillRect(0, 0, w, h);
+
+    // Pixel Sun / Moon (very slow 0.05x parallax)
+    const sunX = Math.round(510 - (camX * 0.05) % 80);
+    ctx.fillStyle = t.sun;
+    ctx.fillRect(sunX, 34, 28, 28);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(sunX - 4, 30, 36, 36);
+
+    // Layer 1 (0.15x Parallax): Pixel Clouds / Stars & Far Mountain/Pyramid Peaks
+    const farOff = Math.floor(camX * 0.15);
+    ctx.fillStyle = t.cloud;
+    for (let i = 0; i < 6; i++) {
+      const cx = ((i * 150 - farOff) % (w + 120) + (w + 120)) % (w + 120) - 60;
+      const cy = 28 + (i % 3) * 26;
+      if (biome === 'crystal_spire') {
+        ctx.fillRect(cx, cy, 3, 3);
+        ctx.fillRect(cx + 24, cy + 12, 2, 2);
+      } else {
+        ctx.fillRect(cx, cy + 6, 44, 10);
+        ctx.fillRect(cx + 8, cy, 26, 8);
+      }
+    }
+
+    ctx.fillStyle = t.farHill;
+    for (let i = -1; i < 6; i++) {
+      const mx = Math.floor(i * 160 - (farOff % 160));
+      ctx.beginPath();
+      ctx.moveTo(mx, h);
+      ctx.lineTo(mx + 80, 145 + (i % 2) * 18);
+      ctx.lineTo(mx + 160, h);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Layer 2 (0.45x Parallax): Mid-ground Trees / Crystal Towers / Temple Ruins
+    const midOff = Math.floor(camX * 0.45);
+    for (let i = -1; i < 8; i++) {
+      const bx = Math.floor(i * 110 - (midOff % 110));
+      const bh = 75 + ((i * 37) & 31);
+      ctx.fillStyle = t.midHill;
+      ctx.fillRect(bx, h - bh - 36, 88, bh + 36);
+      ctx.fillStyle = t.midDetail;
+      ctx.fillRect(bx + 10, h - bh - 26, 16, 14);
+      ctx.fillRect(bx + 46, h - bh - 18, 18, 16);
+    }
+  }
+
+  renderPlatformer(game, dt = 1) {
+    this.dt = dt;
+    this.time += dt;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+
+    if (this.shakeTime > 0) {
+      ctx.translate(Math.round((Math.random() - 0.5) * this.shakeMag), Math.round((Math.random() - 0.5) * this.shakeMag));
+      this.shakeTime = Math.max(0, this.shakeTime - dt);
+    }
+
+    const camX = Math.round(game.cameraX || 0);
+    const biome = game.biome || 'elven_glade';
+    const palKey = biome === 'crystal_spire' ? 'crystal' : (biome === 'sun_temple' ? 'temple' : 'elven');
+
+    // 1. 3-Layer Parallax Background
+    this.drawParallaxBackground(biome, camX);
+
+    // 2. Foreground World (1.0x scroll)
+    const platColors = {
+      elven_glade: { top: '#22c55e', topHi: '#86efac', body: '#92400e', shade: '#5c2808' },
+      crystal_spire: { top: '#38bdf8', topHi: '#e0f2fe', body: '#312e81', shade: '#1e1b4b' },
+      sun_temple: { top: '#f59e0b', topHi: '#fde68a', body: '#9a5b32', shade: '#633519' }
+    }[biome] || { top: '#22c55e', topHi: '#86efac', body: '#92400e', shade: '#5c2808' };
+
+    for (let i = 0; i < game.platforms.length; i++) {
+      const p = game.platforms[i];
+      const sx = Math.round(p.x - camX);
+      if (sx + p.w < -20 || sx > this.logicalW + 20) continue;
+      ctx.fillStyle = '#090d1a';
+      ctx.fillRect(sx - 2, p.y - 2, p.w + 4, p.h + 4);
+      ctx.fillStyle = platColors.body;
+      ctx.fillRect(sx, p.y + 6, p.w, p.h - 6);
+      ctx.fillStyle = platColors.shade;
+      for (let bx = 0; bx < p.w; bx += 24) {
+        ctx.fillRect(sx + bx, p.y + 14, 2, Math.max(0, p.h - 14));
+      }
+      ctx.fillStyle = platColors.top;
+      ctx.fillRect(sx, p.y, p.w, 8);
+      ctx.fillStyle = platColors.topHi;
+      ctx.fillRect(sx, p.y, p.w, 3);
+    }
+
+    // Bounce Springs
+    for (let i = 0; i < game.springs.length; i++) {
+      const sp = game.springs[i];
+      const sx = Math.round(sp.x - camX);
+      if (sx + sp.w < -10 || sx > this.logicalW + 10) continue;
+      const lift = sp.bounceTimer > 0 ? 5 : 0;
+      ctx.fillStyle = '#090d1a';
+      ctx.fillRect(sx - 1, sp.y - lift - 1, sp.w + 2, sp.h + lift + 2);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(sx + 6, sp.y + 4 - lift, sp.w - 12, sp.h - 4 + lift);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(sx, sp.y - lift, sp.w, 5);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(sx + 4, sp.y - lift, sp.w - 8, 2);
+    }
+
+    // Spinning 16-bit Gold Coins / Rings
+    const coinBob = Math.round(Math.sin(this.time * 0.12) * 2);
+    for (let i = 0; i < game.coins.length; i++) {
+      const c = game.coins[i];
+      if (c.collected) continue;
+      const sx = Math.round(c.x - camX);
+      if (sx < -16 || sx > this.logicalW + 16) continue;
+      ctx.fillStyle = '#090d1a';
+      ctx.fillRect(sx - 6, c.y + coinBob - 6, 12, 12);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(sx - 4, c.y + coinBob - 4, 8, 8);
+      ctx.fillStyle = '#fef9c3';
+      ctx.fillRect(sx - 3, c.y + coinBob - 3, 3, 3);
+    }
+
+    // Goal Flagpole / Warp Portal
+    const gx = Math.round(game.goal.x - camX);
+    if (gx > -60 && gx < this.logicalW + 60) {
+      ctx.fillStyle = '#090d1a';
+      ctx.fillRect(gx + 10, game.goal.y - 2, 8, game.goal.h + 4);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(gx + 12, game.goal.y, 4, game.goal.h);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(gx + 9, game.goal.y - 6, 10, 8);
+      // Waving 16-bit flag
+      const wave = Math.floor(this.time / 10) % 2 === 0 ? 0 : 2;
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(gx + 16, game.goal.y + 4 + wave, 26, 14);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(gx + 22, game.goal.y + 8 + wave, 8, 6);
+    }
+
+    // Typing Enemies / Drones / Chests with Floating Thai Character Badges
+    for (let i = 0; i < game.targets.length; i++) {
+      const t = game.targets[i];
+      if (t.defeated) continue;
+      const sx = Math.round(t.x - camX);
+      if (sx < -40 || sx > this.logicalW + 40) continue;
+      const cx = sx + t.w / 2;
+      const cy = t.y + t.h / 2;
+
+      if (t.kind === 'slime') {
+        const squish = Math.floor(this.time / 12 + i) % 2 === 0 ? 0 : 2;
+        ctx.fillStyle = '#090d1a';
+        ctx.fillRect(sx - 2, t.y + squish, t.w + 4, t.h - squish + 2);
+        ctx.fillStyle = '#ec4899';
+        ctx.fillRect(sx, t.y + 2 + squish, t.w, t.h - 2 - squish);
+        ctx.fillStyle = '#f9a8d4';
+        ctx.fillRect(sx + 3, t.y + 4 + squish, t.w - 8, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(sx + 5, t.y + 10 + squish, 4, 4);
+        ctx.fillRect(sx + 15, t.y + 10 + squish, 4, 4);
+        ctx.fillStyle = '#090d1a';
+        ctx.fillRect(sx + 7, t.y + 11 + squish, 2, 3);
+        ctx.fillRect(sx + 17, t.y + 11 + squish, 2, 3);
+      } else if (t.kind === 'drone') {
+        const hover = Math.round(Math.sin(this.time * 0.14 + i) * 3);
+        this.drawPixelSprite('crystal_wall', 'crystal', cx, cy + hover, 28, 28);
+      } else {
+        this.drawPixelSprite('chest_locked', 'temple', cx, cy, 28, 28);
+      }
+
+      const badgeColor = t.kind === 'drone' ? '#7c3aed' : (t.kind === 'guardian' ? '#dc2626' : '#db2777');
+      this.drawFloatingKeyBadge(cx, t.y - 14, t.char, badgeColor, true);
+    }
+
+    // Flying 16-bit Magic Spell Projectiles
+    for (let i = 0; i < game.projectiles.length; i++) {
+      const pr = game.projectiles[i];
+      const px = Math.round(pr.x - camX);
+      const py = Math.round(pr.y);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px - 6, py - 6, 12, 12);
+      ctx.fillStyle = pr.color;
+      ctx.fillRect(px - 4, py - 4, 8, 8);
+    }
+
+    // 16-bit Side-View Hero (Flips Left/Right, blinks when invulnerable)
+    const h = game.hero;
+    const blinkHide = h.invulnTimer > 0 && Math.floor(this.time / 4) % 2 === 0;
+    if (!blinkHide) {
+      const hx = Math.round(h.x - camX + h.w / 2);
+      const hy = Math.round(h.y + h.h / 2);
+      const isMoving = Math.abs(h.vx) > 0.35;
+      const frameIdx = !h.onGround ? 1 : (isMoving ? Math.floor(this.time / 8) % 2 : 0);
+      const spriteName = `hero_${palKey}_${frameIdx}`;
+
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.scale(h.facing || 1, 1);
+      this.drawPixelSprite(spriteName, palKey, 0, 0, 32, 32);
+      ctx.restore();
+    }
+
+    // FX Particles & Popups (offset by cameraX for world-space bursts)
+    this.updateAndDrawFX();
+
+    // Top-Left 16-bit HUD: Hearts + Score + Distance Bar
+    this.drawRpgBox(8, 8, 210, 30, 'rgba(15, 27, 76, 0.9)', '#fde047');
+    ctx.font = 'bold 12px "Sarabun", "Noto Sans Thai", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const heartsStr = '❤️'.repeat(game.hearts) + '🖤'.repeat(Math.max(0, game.maxHearts - game.hearts));
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`${heartsStr}  ⭐ ${game.score}`, 18, 24);
+
+    // Mini progress bar top-right
+    const prog = Math.max(0, Math.min(1, game.hero.x / Math.max(1, game.goal.x)));
+    this.drawRpgBox(this.logicalW - 158, 8, 150, 26, 'rgba(15, 27, 76, 0.9)', '#94a3b8');
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(this.logicalW - 148, 17, 130, 8);
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(this.logicalW - 148, 17, Math.round(130 * prog), 8);
+
+    // Bottom SNES Guide Bar
+    const hudH = 34;
+    const hudY = this.logicalH - hudH - 4;
+    this.drawRpgBox(8, hudY, this.logicalW - 16, hudH, '#10205c', '#fde047');
+    ctx.fillStyle = '#fef08a';
+    ctx.font = 'bold 12px "Sarabun", "Noto Sans Thai", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (game.status === 'lost') {
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillText('💔 หัวใจหมดแล้ว! กด [Spacebar] เพื่อเริ่มด่านนี้ใหม่อีกครั้ง', this.logicalW / 2, hudY + hudH / 2 + 1);
+    } else {
+      ctx.fillText('🕹️ [⬅ ➡] วิ่งซ้าย-ขวา • [Spacebar / ⬆] กระโดด • [พิมพ์อักษรบนหัวศัตรู] ยิงพลังเวทปราบศัตรู! 🚩', this.logicalW / 2, hudY + hudH / 2 + 1);
+    }
+
+    ctx.restore();
+  }
 }
 
 if (typeof module !== 'undefined' && module.exports) {

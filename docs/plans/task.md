@@ -51,3 +51,6 @@
 | Task 44: TDD GREEN - Rebuild view.js as 8-bit Pixel RPG Engine and upgrade style.css + bridge.js for fullscreen | Completed | 12x12 pixel sprites, 640x360 pixelated 100vw/100vh, fullscreen toggle, and 8-bit Chiptune SFX |
 | Task 45: Full verification, version stamp & GitHub Pages deployment | Completed | All 111/111 tests pass; stamped v1.59 (2026.12.14) and deployed |
 | Task 46: TDD RED/GREEN - Upgrade Arcade to Full 16-bit SNES/GBA Pixel RPG (16x16 sprites, SNES UI & Synth) | Completed | All 112/112 tests pass; stamped v1.60 (2026.12.14) and deployed |
+| Task 47: TDD RED - Write tests for 16-bit Side-Scrolling Platformer physics, Parallax view & bridge integration | Completed | All 6 RED tests verified failing before implementation |
+| Task 48: TDD GREEN - Build src/arcade/platformer.js, add Parallax renderer in view.js, wire bridge.js & index.html | Completed | Implemented 3 Side-Scrolling games (Mario, Mega Man X, Sonic) with 3-layer Parallax, typing combat & 3-heart checkpoints |
+| Task 49: Full verification, version stamp & GitHub Pages deployment | Completed | All 118/118 tests pass; build check clean; stamped v1.61 (2026.12.14) and deployed to GitHub Pages |
