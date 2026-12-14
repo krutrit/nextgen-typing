@@ -178,6 +178,8 @@
       bullets: [],
       splashes: [],
       droplets: [],
+      ghostTrail: [],
+      slowMoFactor: 1.0,
       hero: {
         x: 112,
         y: 214,
@@ -240,6 +242,8 @@
       game.bullets = [];
       game.splashes = [];
       game.droplets = [];
+      game.ghostTrail = [];
+      game.slowMoFactor = 1.0;
       game.status = 'playing';
       game.hero = {
         x: layout.spawn.x,
@@ -451,9 +455,22 @@
         if (s.life <= 0) game.splashes.splice(i, 1);
       }
 
-      // Slow-motion factor while holding to spin & aim (Bullet Bros feel!)
-      const timeScale = game.hero.holding ? 0.35 : 1.0;
+      // Dramatic Bullet-Time Slow-Motion while holding mouse/Space to aim (Bullet Bros feel!)
+      const timeScale = game.hero.holding ? 0.14 : 1.0;
+      game.slowMoFactor = timeScale;
       const h = game.hero;
+
+      // Record subtle slow-mo ghost afterimages while spinning
+      if (h.holding) {
+        if (Math.floor(game.tick) % 3 === 0) {
+          game.ghostTrail.push({ x: h.x, y: h.y, angle: h.angle, life: 14 });
+          if (game.ghostTrail.length > 5) game.ghostTrail.shift();
+        }
+      }
+      for (let i = game.ghostTrail.length - 1; i >= 0; i--) {
+        game.ghostTrail[i].life -= step;
+        if (game.ghostTrail[i].life <= 0) game.ghostTrail.splice(i, 1);
+      }
 
       // Animate character limbs, headband & squash-and-stretch recovery
       h.headbandWave = (h.headbandWave || 0) + 0.22 * step;
@@ -502,7 +519,11 @@
       }
 
       if (h.holding) {
-        h.angle += 0.085 * h.spinDir * step;
+        // Gentle slow-motion spin, slowing even further when laser locks onto a target or barrel!
+        const aimRay = computeAimRay(game);
+        const lockedOn = aimRay.hitType === 'target' || aimRay.hitType === 'barrel';
+        const spinSpeed = lockedOn ? 0.016 : 0.036;
+        h.angle += spinSpeed * h.spinDir * step;
       }
 
       // Hero gravity & integration
@@ -852,6 +873,35 @@
     const h = game.hero;
     const ray = computeAimRay(game);
     const locked = ray.hitType === 'target' || ray.hitType === 'barrel';
+
+    // Subtle Bullet-Time Slow-Mo visual tint & ghost afterimages when holding!
+    if (h.holding) {
+      ctx.fillStyle = locked ? 'rgba(239, 68, 68, 0.08)' : 'rgba(14, 165, 233, 0.12)';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      ctx.strokeStyle = locked ? '#ef4444' : '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, VIEW_W - 4, VIEW_H - 4);
+      for (const g of (game.ghostTrail || [])) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.08, (g.life / 14) * 0.32);
+        ctx.translate(Math.round(g.x), Math.round(g.y));
+        ctx.rotate(g.angle);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillRect(-10, -18, 20, 32);
+        ctx.restore();
+      }
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fillRect(VIEW_W / 2 - 66, 44, 132, 22);
+      ctx.strokeStyle = locked ? '#ef4444' : '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(VIEW_W / 2 - 66, 44, 132, 22);
+      ctx.fillStyle = locked ? '#fca5a5' : '#7dd3fc';
+      ctx.font = 'bold 12px "Sarabun", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(locked ? '🎯 ล็อกเป้า! ปล่อยยิงเลย!' : '⏱️ SLOW-MO เล็งช้าๆ', VIEW_W / 2, 55);
+    }
+
     ctx.save();
     ctx.strokeStyle = h.holding
       ? (locked ? '#ef4444' : '#facc15')

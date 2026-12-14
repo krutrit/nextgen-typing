@@ -170,3 +170,23 @@ test('Splash Flip Bros: hero has squash/stretch, recoil kickback, limb animation
   assert.equal(target.alive, false);
   assert.equal(target.knockback, true, 'hit target should tumble with ragdoll knockback');
 });
+
+test('Splash Flip Bros: holding triggers Bullet-Time slow-motion and slows spin further when laser locks on target', () => {
+  const game = SplashBros.createGame(['ก', 'ด'], 1);
+  // 1. Aim at empty sky while holding -> true Bullet-Time slow-mo & gentle spin
+  game.hero.angle = -Math.PI / 2;
+  game.handlePressStart();
+  const angleBeforeSky = game.hero.angle;
+  game.update({}, 1);
+  const skyDelta = Math.abs(game.hero.angle - angleBeforeSky);
+  assert.ok(game.slowMoFactor <= 0.18, `holding must engage strong slow-motion (got ${game.slowMoFactor})`);
+  assert.ok(skyDelta > 0 && skyDelta <= 0.045, `spin speed must be gentle for kids (got ${skyDelta})`);
+
+  // 2. Aim directly at target while holding -> extra aim-assist slowdown!
+  const target = game.targets[0];
+  game.hero.angle = Math.atan2(target.y - game.hero.y, target.x - game.hero.x);
+  const angleBeforeLock = game.hero.angle;
+  game.update({}, 1);
+  const lockDelta = Math.abs(game.hero.angle - angleBeforeLock);
+  assert.ok(lockDelta < skyDelta, `spin should slow down further when locked on target (${lockDelta} < ${skyDelta})`);
+});
