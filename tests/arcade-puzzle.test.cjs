@@ -453,3 +453,17 @@ test('Arcade 8-bit Fullscreen: style.css uses pixelated 100vw/100vh layout and b
   assert.ok(bridgeSrc.includes('requestFullscreen'), 'bridge.js must support Browser Fullscreen API');
   assert.ok(bridgeSrc.includes('640') && bridgeSrc.includes('360'), 'bridge.js must initialize 16:9 640x360 pixel canvas');
 });
+
+test('Arcade 16-bit SNES/GBA Upgrade: view.js uses 16x16 shaded pixel sprites and bridge.js reflects 16-BIT RPG', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const viewSrc = fs.readFileSync(path.join(__dirname, '../src/arcade/view.js'), 'utf-8');
+  const bridgeSrc = fs.readFileSync(path.join(__dirname, '../src/arcade/bridge.js'), 'utf-8');
+
+  const spriteBlock = viewSrc.match(/hero_elven_0:\s*\[([\s\S]*?)\]/);
+  assert.ok(spriteBlock, 'view.js must define hero_elven_0 sprite matrix');
+  const rows = spriteBlock[1].match(/'[^']+'/g) || [];
+  assert.equal(rows.length, 16, `16-bit hero sprite must have 16 pixel rows, got ${rows.length}`);
+  assert.equal(rows[0].length - 2, 16, `16-bit hero sprite must have 16 pixel columns, got ${rows[0].length - 2}`);
+  assert.ok(bridgeSrc.includes('16-BIT'), 'bridge.js must reflect 16-BIT RPG branding');
+});

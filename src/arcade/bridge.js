@@ -41,26 +41,31 @@ const ArcadeSFX = {
     } catch (_) {}
   },
 
-  step() { this.tone(330, 0.05, 'square', 0.08); },
-  queue() { this.tone(440, 0.05, 'square', 0.07); },
+  // 16-bit SNES/GBA Warm Chiptune Synth SFX (Triangle + Soft Square Harmonies)
+  step() { this.tone(330, 0.055, 'triangle', 0.11); },
+  queue() { this.tone(440, 0.055, 'triangle', 0.09); this.tone(659.25, 0.045, 'sine', 0.05, 0.01); },
   rotate() {
-    this.tone(587.33, 0.06, 'square', 0.08, 0);
-    this.tone(880, 0.08, 'square', 0.07, 0.045);
+    this.tone(587.33, 0.07, 'triangle', 0.11, 0);
+    this.tone(880, 0.09, 'sine', 0.09, 0.045);
   },
   unlock() {
-    this.tone(523.25, 0.07, 'square', 0.09, 0);
-    this.tone(659.25, 0.08, 'square', 0.09, 0.055);
-    this.tone(783.99, 0.14, 'square', 0.1, 0.11);
+    this.tone(523.25, 0.09, 'triangle', 0.12, 0);
+    this.tone(659.25, 0.1, 'triangle', 0.12, 0.055);
+    this.tone(783.99, 0.16, 'sine', 0.12, 0.11);
+    this.tone(1046.5, 0.18, 'triangle', 0.09, 0.14);
   },
-  push() { this.tone(165, 0.08, 'square', 0.09); },
+  push() { this.tone(165, 0.09, 'triangle', 0.12); this.tone(110, 0.08, 'square', 0.04); },
   undo() {
-    this.tone(440, 0.06, 'square', 0.08, 0);
-    this.tone(293.66, 0.09, 'square', 0.08, 0.045);
+    this.tone(440, 0.07, 'triangle', 0.1, 0);
+    this.tone(293.66, 0.1, 'triangle', 0.1, 0.045);
   },
-  bump() { this.tone(110, 0.12, 'square', 0.1); },
+  bump() { this.tone(115, 0.12, 'sawtooth', 0.08); },
   victory() {
     const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((n, i) => this.tone(n, 0.18, 'square', 0.1, i * 0.085));
+    notes.forEach((n, i) => {
+      this.tone(n, 0.2, 'triangle', 0.12, i * 0.085);
+      this.tone(n * 1.5, 0.14, 'sine', 0.05, i * 0.085 + 0.02);
+    });
   }
 };
 
@@ -110,8 +115,8 @@ const ArcadeBridge = {
           <div class="arcade-title">
             <span>🕹️</span>
             <div>
-              <div>หอคอยประลองปัญญา 8-BIT RPG (PIXEL ARCADE)</div>
-              <div class="arcade-subtitle">เลือกดินแดนพิกเซล 8-bit เต็มจอ เพื่อฝึกตรรกะด้วยลูกศร อักขระบทเรียน และ Spacebar</div>
+              <div>หอคอยประลองปัญญา 16-BIT RPG (SNES PIXEL ARCADE)</div>
+              <div class="arcade-subtitle">เลือกดินแดนพิกเซล 16-bit เต็มจอ เพื่อฝึกตรรกะด้วยลูกศร อักขระบทเรียน และ Spacebar</div>
             </div>
           </div>
           <button type="button" id="arcade-lobby-close" class="arcade-close-btn" aria-label="ปิด">✕</button>
@@ -128,30 +133,30 @@ const ArcadeBridge = {
         <div class="arcade-grid">
           <!-- Game 1: Rune Coder -->
           <div class="arcade-card arcade-card--elven" data-game="rune_coder">
-            <span class="arcade-badge">8-BIT SCRATCH</span>
+            <span class="arcade-badge">16-BIT SCRATCH</span>
             <div class="arcade-icon-pedestal">⚔️</div>
             <div class="arcade-name">วงกตศิลาจารึก</div>
-            <div class="arcade-biome">🌲 ป่าเอลฟ์ 8-Bit</div>
+            <div class="arcade-biome">🌲 ป่าเอลฟ์ 16-Bit</div>
             <div class="arcade-desc">วางแผนป้อนคำสั่งลูกศรล่วงหน้า พิมพ์อักขระร่ายเวทปลดประตู แล้วเคาะ Spacebar รันโปรแกรม</div>
             <div class="arcade-tag">⬆⬇⬅➡ + อักษร + Space</div>
           </div>
 
           <!-- Game 2: Crystal Reflector -->
           <div class="arcade-card arcade-card--crystal" data-game="crystal_reflector">
-            <span class="arcade-badge">8-BIT OPTICS</span>
+            <span class="arcade-badge">16-BIT OPTICS</span>
             <div class="arcade-icon-pedestal">🔮</div>
             <div class="arcade-name">หอคอยกระจกสะท้อน</div>
-            <div class="arcade-biome">✨ หอคอยคริสตัล 8-Bit</div>
+            <div class="arcade-biome">✨ หอคอยคริสตัล 16-Bit</div>
             <div class="arcade-desc">บังคับจอมเวทเดินไปใกล้กระจก เคาะ Spacebar หมุนมุมสะท้อนแสง พิมพ์อักขระปลุกเสาโอเบลิสก์</div>
             <div class="arcade-tag">⬆⬇⬅➡ + Space + อักษร</div>
           </div>
 
           <!-- Game 3: Dungeon Relic -->
           <div class="arcade-card arcade-card--temple" data-game="dungeon_relic">
-            <span class="arcade-badge">8-BIT SOKOBAN</span>
+            <span class="arcade-badge">16-BIT SOKOBAN</span>
             <div class="arcade-icon-pedestal">📦</div>
             <div class="arcade-name">หีบสมบัติวงเวท</div>
-            <div class="arcade-biome">🏛️ วิหารทองคำ 8-Bit</div>
+            <div class="arcade-biome">🏛️ วิหารทองคำ 16-Bit</div>
             <div class="arcade-desc">พิมพ์อักขระปลดโซ่ตรวน ผลักหีบสมบัติเข้าสู่วงเวททองคำ เคาะ Spacebar ย้อนเวลาเมื่อเดินพลาด</div>
             <div class="arcade-tag">⬆⬇⬅➡ + อักษร + Space</div>
           </div>
@@ -240,7 +245,7 @@ const ArcadeBridge = {
           <div class="arcade-title">
             <span>${meta.icon}</span>
             <div>
-              <div>${meta.name} (8-BIT)</div>
+              <div>${meta.name} (16-BIT)</div>
               <div class="arcade-subtitle">${meta.biome}</div>
             </div>
           </div>

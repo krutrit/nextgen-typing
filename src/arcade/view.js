@@ -1,299 +1,382 @@
-// src/arcade/view.js - 8-bit NES/GBC Fantasy RPG Pixel Art Renderer
-// Native 16:9 640x360 widescreen, pre-baked 16x16 pixel sprite matrices,
-// static stage caching, cached wall coordinates, Delta-Time animation, and crisp Thai HUD.
+// src/arcade/view.js - 16-bit SNES/GBA Fantasy RPG Pixel Art Renderer
+// Native 16:9 640x360 widescreen, pre-baked 16x16 multi-shade pixel sprites,
+// static stage caching, cached wall coordinates, Delta-Time animation, and crisp Thai SNES HUD.
 
 const PIXEL_PALETTES = {
   elven: {
     '.': null,
-    'k': '#0b1020', // dark outline
-    'w': '#f8fafc', // white highlight
-    's': '#fde68a', // skin / gold
-    'g': '#22c55e', // bright tunic / leaves
-    'd': '#15803d', // mid green
-    'e': '#14532d', // dark green shadow
-    'b': '#92400e', // wood / leather
-    'l': '#d97706', // light wood / belt
-    'c': '#94a3b8', // steel sword/armor
-    'y': '#facc15', // yellow berry / gold
-    'r': '#ef4444', // red gem
-    'p': '#ec4899', // pink rune
-    't': '#38bdf8'  // cyan magic
+    'k': '#0a101d', // deep outline
+    'w': '#f8fafc', // specular white
+    'h': '#86efac', // bright leaf/tunic highlight
+    'g': '#22c55e', // vibrant green
+    'd': '#15803d', // mid green shade
+    'e': '#14532d', // deep forest shadow
+    's': '#fed7aa', // warm skin highlight
+    'm': '#fdba74', // skin shade
+    'b': '#92400e', // wood / leather mid
+    'u': '#5c2808', // dark wood shadow
+    'l': '#d97706', // amber belt / bark highlight
+    'c': '#e2e8f0', // steel blade highlight
+    'a': '#94a3b8', // steel blade shade
+    'y': '#fde047', // gold trim / berry
+    'r': '#ef4444', // ruby gem
+    'p': '#f472b6', // pink rune
+    't': '#38bdf8', // cyan magic
+    'q': '#0284c7'  // deep cyan
   },
   crystal: {
     '.': null,
-    'k': '#09091a',
-    'w': '#f8fafc',
-    's': '#fde68a',
+    'k': '#080818',
+    'w': '#ffffff',
+    'h': '#e0f2fe', // ice highlight
     'g': '#38bdf8', // sky crystal
     'd': '#2563eb', // royal blue robe
-    'e': '#1e1b4b', // deep indigo
-    'b': '#7c3aed', // violet crystal
-    'l': '#c084fc', // bright amethyst
+    'e': '#1e1b4b', // deep indigo shadow
+    's': '#fed7aa',
+    'm': '#fdba74',
+    'b': '#7c3aed', // violet crystal mid
+    'u': '#4c1d95', // deep amethyst shadow
+    'l': '#d8b4fe', // bright amethyst highlight
     'c': '#cbd5e1',
-    'y': '#facc15',
+    'a': '#64748b',
+    'y': '#fde047',
     'r': '#f43f5e',
     'p': '#e879f9',
-    't': '#34d399'
+    't': '#34d399',
+    'q': '#059669'
   },
   temple: {
     '.': null,
-    'k': '#140b06',
-    'w': '#fef9c3',
-    's': '#fde68a',
-    'g': '#f59e0b', // gold armor
-    'd': '#b45309', // bronze
-    'e': '#78350f', // dark brown
-    'b': '#9a5b32', // sandstone brick
-    'l': '#d49a6a', // brick highlight
-    'c': '#94a3b8', // iron chain
-    'y': '#fde047', // bright flame / gold
+    'k': '#140a05',
+    'w': '#fefce8',
+    'h': '#fde68a', // bright gold highlight
+    'g': '#f59e0b', // gold armor mid
+    'd': '#b45309', // bronze shade
+    'e': '#78350f', // deep bronze shadow
+    's': '#fed7aa',
+    'm': '#fdba74',
+    'b': '#a16236', // sandstone brick mid
+    'u': '#633519', // brick deep shadow
+    'l': '#e0a972', // sandstone top highlight
+    'c': '#cbd5e1', // iron chain highlight
+    'a': '#64748b', // iron chain shade
+    'y': '#fef08a', // bright flame
     'r': '#dc2626', // crimson cape / lock
-    'p': '#f97316', // orange fire
-    't': '#34d399'  // emerald matched glow
+    'p': '#f97316', // orange flame
+    't': '#34d399', // emerald matched glow
+    'q': '#059669'  // deep emerald
   }
 };
 
-// Authentic 12x12 8-bit RPG Pixel Sprite Matrices
+// Hand-crafted 16x16 16-bit SNES/GBA Pixel Art Sprite Matrices (multi-shade)
 const PIXEL_SPRITES = {
-  // Knight / Ranger (Elven Glade) - 2 walk frames
+  // Elven Forest Knight (16x16, 2-frame walk)
   hero_elven_0: [
-    '....kkkk....',
-    '...kggggk...',
-    '..kggyyggk..',
-    '..kssssssk..',
-    '..kskkkssk..',
-    '...kssssk...',
-    '..kggggggk..',
-    '.kcgllllgck.',
-    '.kckggggkck.',
-    '...kddddk...',
-    '...kb..bk...',
-    '...kk..kk...'
+    '.....kkkkkk.....',
+    '....khhggddk....',
+    '...khggggdddk...',
+    '...kggyyyyggk...',
+    '...kssssssssk...',
+    '...kskwskwksk...',
+    '...ksmssssmsk...',
+    '....kmmmmmmk....',
+    '..kkhggggdddkk..',
+    '.kckgllllllgkck.',
+    '.kckhggyyggdkck.',
+    '.kakggggggggkak.',
+    '...kddddddeek...',
+    '...kbbk..kbbk...',
+    '...kuuk..kuuk...',
+    '...kkkk..kkkk...'
   ],
   hero_elven_1: [
-    '....kkkk....',
-    '...kggggk...',
-    '..kggyyggk..',
-    '..kssssssk..',
-    '..kskkkssk..',
-    '...kssssk...',
-    '..kggggggk..',
-    '.kcgllllgck.',
-    '.kckggggkck.',
-    '...kddddk...',
-    '..kb....bk..',
-    '..kk....kk..'
+    '.....kkkkkk.....',
+    '....khhggddk....',
+    '...khggggdddk...',
+    '...kggyyyyggk...',
+    '...kssssssssk...',
+    '...kskwskwksk...',
+    '...ksmssssmsk...',
+    '....kmmmmmmk....',
+    '..kkhggggdddkk..',
+    '.kckgllllllgkck.',
+    '.kckhggyyggdkck.',
+    '.kakggggggggkak.',
+    '...kddddddeek...',
+    '..kbbk....kbbk..',
+    '..kuuk....kuuk..',
+    '..kkkk....kkkk..'
   ],
-  // Starlight Wizard (Crystal Spire) - 2 walk frames
+  // Starlight Archmage (16x16, 2-frame walk)
   hero_crystal_0: [
-    '.....kk.....',
-    '....kbbk....',
-    '...kbllbk...',
-    '..kddddddk..',
-    '.kddyyyyddk.',
-    '..kskkkssk..',
-    '...kssssk...',
-    '..kddddddk..',
-    '.kgkddddkyk.',
-    '..kddddddk..',
-    '...ke..ek...',
-    '...kk..kk...'
+    '.......kk.......',
+    '......kllk......',
+    '.....klbbuk.....',
+    '....klbbbbuk....',
+    '...kddddddddk...',
+    '..kddyyyyyyddk..',
+    '...kskwskwksk...',
+    '...ksmssssmsk...',
+    '....kmmmmmmk....',
+    '..kkddddddddekk.',
+    '.kwkgddddddkyyk.',
+    '.kgkddddddddkek.',
+    '..kkddddddeekk..',
+    '...keek..keek...',
+    '...kukk..kukk...',
+    '...kkkk..kkkk...'
   ],
   hero_crystal_1: [
-    '.....kk.....',
-    '....kbbk....',
-    '...kbllbk...',
-    '..kddddddk..',
-    '.kddyyyyddk.',
-    '..kskkkssk..',
-    '...kssssk...',
-    '..kddddddk..',
-    '.kgkddddkyk.',
-    '..kddddddk..',
-    '..ke....ek..',
-    '..kk....kk..'
+    '.......kk.......',
+    '......kllk......',
+    '.....klbbuk.....',
+    '....klbbbbuk....',
+    '...kddddddddk...',
+    '..kddyyyyyyddk..',
+    '...kskwskwksk...',
+    '...ksmssssmsk...',
+    '....kmmmmmmk....',
+    '..kkddddddddekk.',
+    '.kwkgddddddkyyk.',
+    '.kgkddddddddkek.',
+    '..kkddddddeekk..',
+    '..keek....keek..',
+    '..kukk....kukk..',
+    '..kkkk....kkkk..'
   ],
-  // Sun Paladin (Sun Temple) - 2 walk frames
+  // Ancient Sun Paladin (16x16, 2-frame walk)
   hero_temple_0: [
-    '....kkkk....',
-    '...krrrrk...',
-    '..kggyyggk..',
-    '..kssssssk..',
-    '..kskkkssk..',
-    '..kggggggk..',
-    '.krggggggrk.',
-    '.krgddddgrk.',
-    '.k.kggggk.k.',
-    '...kddddk...',
-    '...ke..ek...',
-    '...kk..kk...'
+    '.....kkkkkk.....',
+    '....krrwwrrk....',
+    '...khhggggddk...',
+    '...khggyyggdk...',
+    '...kssssssssk...',
+    '...kskwskwksk...',
+    '...ksmssssmsk...',
+    '...khhggggddk...',
+    '..krhgggggddrk..',
+    '.krrhgddddgdrrk.',
+    '.krrkggyyggkrrk.',
+    '.k.kkggggggkk.k.',
+    '...kddddddeek...',
+    '...kddk..kddk...',
+    '...keek..keek...',
+    '...kkkk..kkkk...'
   ],
   hero_temple_1: [
-    '....kkkk....',
-    '...krrrrk...',
-    '..kggyyggk..',
-    '..kssssssk..',
-    '..kskkkssk..',
-    '..kggggggk..',
-    '.krggggggrk.',
-    '.krgddddgrk.',
-    '.k.kggggk.k.',
-    '...kddddk...',
-    '..ke....ek..',
-    '..kk....kk..'
+    '.....kkkkkk.....',
+    '....krrwwrrk....',
+    '...khhggggddk...',
+    '...khggyyggdk...',
+    '...kssssssssk...',
+    '...kskwskwksk...',
+    '...ksmssssmsk...',
+    '...khhggggddk...',
+    '..krhgggggddrk..',
+    '.krrhgddddgdrrk.',
+    '.krrkggyyggkrrk.',
+    '.k.kkggggggkk.k.',
+    '...kddddddeek...',
+    '..kddk....kddk..',
+    '..keek....keek..',
+    '..kkkk....kkkk..'
   ],
-  // 8-bit Elven Oak Tree
+  // 16-bit Lush Elven Oak Tree (4-shade canopy + roots)
   tree_elven: [
-    '...kkkkkk...',
-    '..kggggggk..',
-    '.kggwgggggk.',
-    'kgggyggggdgk',
-    'kggggggddggk',
-    'kgggddgdddek',
-    '.kgdddddeek.',
-    '..kkdeeeek..',
-    '....kblbk...',
-    '....kbbbk...',
-    '...kbbbbbk..',
-    '...kkkkkkk..'
+    '....kkkkkkkk....',
+    '..kkhhhgggddkk..',
+    '.khhwhhggggdddk.',
+    '.khhhgyggggdddk.',
+    'khhggggggddggddk',
+    'khhggggddggdddek',
+    'kggggddggddddeek',
+    'kgggdddgdddddeek',
+    '.kggdddddeeeeek.',
+    '..kkdddeeeeekk..',
+    '....kkklbbuk....',
+    '.....kllbbuk....',
+    '.....klbbuuk....',
+    '....kllbbuuuk...',
+    '...kbbbuuuuuuk..',
+    '...kkkkkkkkkkk..'
   ],
-  // 8-bit Crystal Spire Wall
+  // 16-bit Faceted Amethyst Crystal Spire
   crystal_wall: [
-    '.....kk.....',
-    '....kwlk....',
-    '...kwllbk...',
-    '...kllbbk...',
-    '..kllbbbk...',
-    '..klbbbbkk..',
-    '.klbbbbblbk.',
-    '.kbbbbbbbek.',
-    '..keeeeeek..',
-    '.kddddddddk.',
-    '.kkkkkkkkkk.',
-    '............'
+    '.......kk.......',
+    '......kwwk......',
+    '.....kwwllk.....',
+    '.....kwllbk.....',
+    '....kwllbbuk....',
+    '....kllbbbuk....',
+    '...kllbbbbukk...',
+    '...klbbbbuulbk..',
+    '..kllbbbbulbbuk.',
+    '..klbbbbbulbbuk.',
+    '..kbbbbbbuubbuk.',
+    '...keeeeeuuuuk..',
+    '..kdddddddddddk.',
+    '.kddccccccccdddk',
+    '.kkkkkkkkkkkkkkk',
+    '................'
   ],
-  // 8-bit Temple Sandstone Wall
+  // 16-bit Carved Sun Temple Sandstone Wall
   temple_wall: [
-    'kkkkkkkkkkkk',
-    'kllllllllllk',
-    'klbbbbbblbbk',
-    'klbkkkkklbbk',
-    'kbbbbbbbbbbk',
-    'kkkkkkkkkkkk',
-    'kbbblbbbbbbk',
-    'kbbblbbbbbbk',
-    'keeeeeekeeek',
-    'keeeeeeeeeek',
-    'keeeeeeeeeek',
-    'kkkkkkkkkkkk'
+    'kkkkkkkkkkkkkkkk',
+    'kllllllllllllllk',
+    'klbbbbbbblbbbbbk',
+    'klbhhhhbblbbbbuk',
+    'klbhbbbbbblbbuuk',
+    'kbbbbbbbbbbuuuuk',
+    'kkkkkkkkkkkkkkkk',
+    'kbbblbbbbbbblbbk',
+    'kbbblbbbbbbblbbk',
+    'kbbulbbbbbbulbbk',
+    'kbuulbbbuuuulbbk',
+    'kkkkkkkkkkkkkkkk',
+    'kuuuuuukkuuuuuuk',
+    'keeeeeekkeooooek'.replace(/o/g, 'e'),
+    'keeeeeeeeeeeeeek',
+    'kkkkkkkkkkkkkkkk'
   ],
-  // 8-bit Animated Torch Flame (2 frames)
+  // 16-bit Animated Brazier Torch (2 frames)
   torch_0: [
     '.....kk.....',
-    '....kyyk....',
-    '...kpyypk...',
-    '...kppppk...',
+    '....kwwk....',
+    '...kwyywk...',
+    '...kyppyk...',
+    '..kpyppypk..',
+    '...kprrpk...',
     '....krrk....',
-    '...kddddk...',
-    '....kddk....',
-    '....kkkk....'
+    '...kggggk...',
+    '..kgddddgk..',
+    '...keeeeK...'.toLowerCase(),
+    '....kkkk....',
+    '............'
   ],
   torch_1: [
     '....kk......',
-    '...kyykk....',
-    '...kpyypk...',
-    '...kppppk...',
+    '...kwwkk....',
+    '...kwyywk...',
+    '..kpyppyk...',
+    '...kpypppk..',
+    '...kprrpk...',
     '....krrk....',
-    '...kddddk...',
-    '....kddk....',
-    '....kkkk....'
-  ],
-  // 8-bit Relic Chest (Unlocked / Locked / Matched)
-  chest_open: [
-    '............',
-    '.kkkkkkkkkk.',
-    'kggggggggggk',
-    'kgbbbbbbbbgk',
-    'kgyyyyyyyygk',
-    'kgbbkyykbbgk',
-    'kggbkyykbggk',
-    'kgbbkkkkbbgk',
-    'kgeeeeeeeeek',
-    'kggggggggggk',
-    '.kkkkkkkkkk.',
+    '...kggggk...',
+    '..kgddddgk..',
+    '...keeeek...',
+    '....kkkk....',
     '............'
+  ],
+  // 16-bit Shaded Relic Chests (Open / Locked / Matched)
+  chest_open: [
+    '................',
+    '..kkkkkkkkkkkk..',
+    '.khhhhhhhhhhhhk.',
+    'khgggggggggggddk',
+    'kgbbbbbbbbbbbbdk',
+    'kgbllllllllllbdk',
+    'kghhhhhhhhhhhhdk',
+    'kgbbbbbkyykbbbdk',
+    'kggbbbbkwwkbbgdk',
+    'kgbbbbbkyykbbbdk',
+    'kguuuuuukkuuuudk',
+    'kgdddddddddddddk',
+    'kgeeeeeeeeeeeeek',
+    '.kkkkkkkkkkkkkk.',
+    '................',
+    '................'
   ],
   chest_locked: [
-    '............',
-    '.kkkkkkkkkk.',
-    'kccggggggcck',
-    'kgcbbbbbbcgg',
-    'kgycrrrrccgk',
-    'kgbcrwwrcbgk',
-    'kggcrwwrcggk',
-    'kgbcrrrrccgk',
-    'kgeceeeeceek',
-    'kccggggggcck',
-    '.kkkkkkkkkk.',
-    '............'
+    '................',
+    '..kkkkkkkkkkkk..',
+    '.kccchhhhhhccck.',
+    'khcagggggggacddk',
+    'kgcabbbbbbbacddk',
+    'kgcabrrrrrracddk',
+    'kghcarwwwwracddk',
+    'kgbcarwkkwracddk',
+    'kggcarwwwwracddk',
+    'kgbcarrrrrracddk',
+    'kguuacuuuuacuuuk',
+    'kcccddddddddccck',
+    'kgeeeeeeeeeeeeek',
+    '.kkkkkkkkkkkkkk.',
+    '................',
+    '................'
   ],
   chest_matched: [
-    '............',
-    '.kkkkkkkkkk.',
-    'kttttttttttk',
-    'ktggggggggtk',
-    'ktyyyyyyyytk',
-    'ktggkwwkggtk',
-    'kttgkwwkgttk',
-    'ktggkkkkggtk',
-    'ktggggggggtk',
-    'kttttttttttk',
-    '.kkkkkkkkkk.',
-    '............'
+    '................',
+    '..kkkkkkkkkkkk..',
+    '.kttttttttttttk.',
+    'kthhhhhhhhhhhhqk',
+    'ktggggggggggggqk',
+    'ktgyyyyyyyyyygqk',
+    'ktgwwwwwwwwwwgqk',
+    'ktgggggkwwkgggqk',
+    'kttggggkwwkggtqK'.toLowerCase(),
+    'ktgggggkkkkgggqk',
+    'ktggggggggggggqk',
+    'ktqqqqqqqqqqqqqk',
+    'kttttttttttttttk',
+    '.kkkkkkkkkkkkkk.',
+    '................',
+    '................'
   ],
-  // 8-bit Warp Portal (2 frames)
+  // 16-bit Swirling Warp Portal (2 frames)
   portal_0: [
-    '...kkkkkk...',
-    '..kttttttk..',
-    '.ktggggggtk.',
-    'ktgwwggwwgtk',
-    'ktgwttttwgtk',
-    'ktgtwwwwtgtk',
-    'ktgtwwwwtgtk',
-    'ktgwttttwgtk',
-    'ktgwwggwwgtk',
-    '.ktggggggtk.',
-    '..kttttttk..',
-    '...kkkkkk...'
+    '....kkkkkkkk....',
+    '..kkttttttttkk..',
+    '.kttggggggggttk.',
+    '.ktgwwttttwwgtk.',
+    'ktgwttggggttwgtk',
+    'ktgtgwwwwwwgtgtk',
+    'ktgtgwttttwgtgtk',
+    'ktgtgwtwwtwgtgtk',
+    'ktgtgwtwwtwgtgtk',
+    'ktgtgwttttwgtgtk',
+    'ktgtgwwwwwwgtgtk',
+    'ktgwttggggttwgtk',
+    '.ktgwwttttwwgtk.',
+    '.kttggggggggttk.',
+    '..kkttttttttkk..',
+    '....kkkkkkkk....'
   ],
   portal_1: [
-    '...kkkkkk...',
-    '..kggggggk..',
-    '.kgttttttgk.',
-    'kgtwwwwwwtgk',
-    'kgtwggggwtgk',
-    'kgtgttttgtgk',
-    'kgtgttttgtgk',
-    'kgtwggggwtgk',
-    'kgtwwwwwwtgk',
-    '.kgttttttgk.',
-    '..kggggggk..',
-    '...kkkkkk...'
+    '....kkkkkkkk....',
+    '..kkggggggggkk..',
+    '.kggttttttttggk.',
+    '.kgtwwggggwwtgk.',
+    'kgtwggttttggwtgk',
+    'kgtgtwwwwwwtgtgk',
+    'kgtgtwggggwtgtgk',
+    'kgtgtwgwwgwtgtgk',
+    'kgtgtwgwwgwtgtgk',
+    'kgtgtwggggwtgtgk',
+    'kgtgtwwwwwwtgtgk',
+    'kgtwggttttggwtgk',
+    '.kgtwwggggwwtgk.',
+    '.kggttttttttggk.',
+    '..kkggggggggkk..',
+    '....kkkkkkkk....'
   ],
-  // 8-bit Laser Emitter
+  // 16-bit Ruby Laser Turret
   emitter: [
-    '............',
-    '...kkkkkk...',
-    '..kcccccck..',
-    '.kcrrrrrrck.',
-    '.kcrwwwwrck.',
-    '.kcrwwwwrck.',
-    '.kcrrrrrrck.',
-    '..kdddddk...',
-    '.kddddddddk.',
-    '.kkkkkkkkkk.',
-    '............',
-    '............'
+    '................',
+    '....kkkkkkkk....',
+    '...kcccccccck...',
+    '..kccrrrrrrcck..',
+    '..kcrwwwwwwrck..',
+    '.kcrwwppppwwrck.',
+    '.kcrwwppppwwrck.',
+    '..kcrwwwwwwrck..',
+    '..kccrrrrrrcck..',
+    '...kcaaaaaack...',
+    '..kddddddddddk..',
+    '.kddyyyyyyyyddk.',
+    '.keeeeeeeeeeeek.',
+    '..kkkkkkkkkkkk..',
+    '................',
+    '................'
   ]
 };
 
@@ -462,8 +545,8 @@ class ArcadeView {
     }
   }
 
-  // Classic NES / Dragon Quest RPG Dialog Box (Blue fill + crisp double white pixel border)
-  drawRpgBox(x, y, w, h, bgColor = '#10205c', borderColor = '#f8fafc') {
+  // Classic 16-bit SNES / Chrono Trigger RPG Dialog Box (Royal Blue + Gold Corner Studs)
+  drawRpgBox(x, y, w, h, bgColor = '#122469', borderColor = '#fde047') {
     const ctx = this.ctx;
     const rx = Math.round(x);
     const ry = Math.round(y);
@@ -473,10 +556,19 @@ class ArcadeView {
     ctx.fillRect(rx - 2, ry - 2, rw + 4, rh + 4);
     ctx.fillStyle = borderColor;
     ctx.fillRect(rx, ry, rw, rh);
-    ctx.fillStyle = '#0b1437';
+    ctx.fillStyle = '#92400e';
     ctx.fillRect(rx + 2, ry + 2, rw - 4, rh - 4);
     ctx.fillStyle = bgColor;
     ctx.fillRect(rx + 4, ry + 4, rw - 8, rh - 8);
+    // Subtle 16-bit top inner highlight bar
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.fillRect(rx + 4, ry + 4, rw - 8, 3);
+    // SNES corner gold studs
+    ctx.fillStyle = '#fef9c3';
+    ctx.fillRect(rx + 1, ry + 1, 3, 3);
+    ctx.fillRect(rx + rw - 4, ry + 1, 3, 3);
+    ctx.fillRect(rx + 1, ry + rh - 4, 3, 3);
+    ctx.fillRect(rx + rw - 4, ry + rh - 4, 3, 3);
   }
 
   triggerShake(magnitude = 5, duration = 12) {

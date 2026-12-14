@@ -50,3 +50,4 @@
 | Task 43: TDD RED - Write tests for 8-bit Pixel Sprite Engine, Full-Viewport 100vw/100vh, and Fullscreen toggle | Completed | Both RED tests verified failing before implementation |
 | Task 44: TDD GREEN - Rebuild view.js as 8-bit Pixel RPG Engine and upgrade style.css + bridge.js for fullscreen | Completed | 12x12 pixel sprites, 640x360 pixelated 100vw/100vh, fullscreen toggle, and 8-bit Chiptune SFX |
 | Task 45: Full verification, version stamp & GitHub Pages deployment | Completed | All 111/111 tests pass; stamped v1.59 (2026.12.14) and deployed |
+| Task 46: TDD RED/GREEN - Upgrade Arcade to Full 16-bit SNES/GBA Pixel RPG (16x16 sprites, SNES UI & Synth) | Completed | All 112/112 tests pass; stamped v1.60 (2026.12.14) and deployed |
