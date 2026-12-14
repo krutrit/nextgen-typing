@@ -468,3 +468,127 @@ test('Arcade 16-bit SNES/GBA Upgrade: view.js uses 16x16 shaded pixel sprites an
   assert.equal(rows[0].length - 2, 16, `16-bit hero sprite must have 16 pixel columns, got ${rows[0].length - 2}`);
   assert.ok(bridgeSrc.includes('16-BIT'), 'bridge.js must reflect 16-BIT RPG branding');
 });
+
+test('ArcadeView 16-Bit Side-View: renders all 4 distinct games safely without roundRect/ellipse or per-frame radial gradients', () => {
+  const ArcadeView = require('../src/arcade/view.js');
+  const noop = () => {};
+  let radialCalled = false;
+  const gradMock = { addColorStop: noop };
+  const legacyCtx = {
+    fillRect: noop,
+    strokeRect: noop,
+    fillText: noop,
+    strokeText: noop,
+    save: noop,
+    restore: noop,
+    beginPath: noop,
+    closePath: noop,
+    moveTo: noop,
+    lineTo: noop,
+    quadraticCurveTo: noop,
+    arc: noop,
+    rect: noop,
+    stroke: noop,
+    fill: noop,
+    setLineDash: noop,
+    translate: noop,
+    rotate: noop,
+    scale: noop,
+    createLinearGradient: () => gradMock,
+    createRadialGradient: () => { radialCalled = true; return gradMock; },
+    measureText: () => ({ width: 40 })
+  };
+  const view = new ArcadeView({ getContext: () => legacyCtx, width: 640, height: 360 });
+
+  // 1. Mario Platformer
+  const marioGame = {
+    mode: 'platformer',
+    gameKey: 'rune_coder',
+    submode: 'mario_platformer',
+    status: 'playing',
+    hearts: 3, maxHearts: 3, score: 50,
+    camX: 40, goalX: 1200,
+    platforms: [{ x: 0, y: 290, w: 400, h: 70 }],
+    questionBlocks: [{ id: 'q1', x: 180, y: 210, w: 28, h: 28, hit: false }],
+    springs: [], coins: [{ x: 200, y: 180, collected: false }],
+    enemies: [{ x: 260, y: 264, w: 26, h: 26, char: 'ก', defeated: false }],
+    projectiles: [],
+    hero: { x: 80, y: 262, w: 24, h: 28, vx: 2, vy: 0, facing: 1, onGround: true, invulnTimer: 0 }
+  };
+
+  // 2. Shmup Space Shooter
+  const shmupGame = {
+    mode: 'platformer',
+    gameKey: 'crystal_reflector',
+    submode: 'shmup_shooter',
+    status: 'playing',
+    hearts: 3, maxHearts: 3, score: 120,
+    defeatedCount: 2, targetDefeats: 10,
+    camX: 120, goalX: 1600,
+    platforms: [], coins: [], springs: [],
+    lasers: [{ x: 240, y: 150, vx: 11, alive: true }],
+    asteroids: [{ x: 420, y: 140, w: 24, h: 24, alive: true }],
+    enemies: [{ x: 520, y: 110, w: 40, h: 30, char: 'ด', alive: true, defeated: false }],
+    projectiles: [{ x: 300, y: 130, color: '#fde047' }],
+    hero: { x: 180, y: 150, w: 28, h: 24, vx: 1.6, vy: 0, facing: 1, invulnTimer: 0 }
+  };
+
+  // 3. Minecart Runner
+  const minecartGame = {
+    mode: 'platformer',
+    gameKey: 'dungeon_relic',
+    submode: 'minecart_runner',
+    status: 'playing',
+    hearts: 3, maxHearts: 3, score: 90,
+    camX: 60, goalX: 1500,
+    platforms: [{ x: 0, y: 290, w: 500, h: 70 }],
+    stalactites: [{ id: 's1', x: 280, y: 28, w: 30, h: 210 }],
+    coins: [{ x: 220, y: 240, collected: false }],
+    springs: [],
+    enemies: [{ x: 380, y: 234, w: 28, h: 56, char: 'า', isGate: true, defeated: false }],
+    projectiles: [],
+    hero: { x: 120, y: 262, w: 28, h: 28, vx: 3.4, vy: 0, facing: 1, onGround: true, ducking: true, inCart: true, invulnTimer: 0 }
+  };
+
+  // 4. Side-View Castle Defense (Pixel Wizard's Bastion)
+  const bastionGame = {
+    mode: 'mouse_arcade',
+    gameKey: 'wizard_bastion',
+    viewMode: 'side_view',
+    groundY: 288,
+    stage: 2,
+    status: 'playing',
+    phase: 'combat',
+    hearts: 3, maxHearts: 3, score: 200,
+    defeatedCount: 3, targetDefeats: 10,
+    platforms: [{ x: 90, y: 215, w: 120, h: 16 }, { x: 430, y: 215, w: 120, h: 16 }],
+    dangerZones: [{ x: 300, y: 276, r: 28, timer: 40, maxTimer: 96, active: false }],
+    pickups: [{ x: 160, y: 274, type: 'star', collected: false }],
+    enemies: [
+      { type: 'slime_fire', color: 'orange', x: 120, y: 272, r: 15, alive: true, shield: 0 },
+      { type: 'golem_ice', color: 'blue', x: 480, y: 150, r: 17, alive: true, shield: 1 },
+      { type: 'bat_rune', color: 'gold', x: 320, y: 95, r: 15, alive: true, char: 'ส', chars: ['ส'], charIndex: 0 }
+    ],
+    projectiles: [{ type: 'fire', x: 240, y: 220 }, { type: 'frost', x: 400, y: 160, life: 12 }],
+    hero: { x: 320, y: 274, vx: 0, vy: 0, r: 14, facing: 1, onGround: true, aimAngle: -0.4, invulnTimer: 0 },
+    crosshair: { x: 460, y: 150, inBounds: true, lastAction: 'frost', feedbackTimer: 6 }
+  };
+
+  assert.doesNotThrow(() => view.renderPlatformer(marioGame, 1));
+  assert.doesNotThrow(() => view.renderPlatformer(shmupGame, 1));
+  assert.doesNotThrow(() => view.renderPlatformer(minecartGame, 1));
+  assert.doesNotThrow(() => view.renderMouseArcade(bastionGame, 1));
+  assert.strictEqual(radialCalled, false, 'Side-view 16-bit renderers must never call createRadialGradient per frame');
+});
+
+test('ArcadeBridge: lobby showcases 4 distinct 16-bit Side-View genres and supports fire key', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const bridgeSrc = fs.readFileSync(path.join(__dirname, '../src/arcade/bridge.js'), 'utf-8');
+
+  assert.ok(bridgeSrc.includes('นักผจญภัยป่าเอลฟ์'), 'Lobby must include Mario-style Elven Platformer');
+  assert.ok(bridgeSrc.includes('ยานพิฆาตคริสตัล'), 'Lobby must include Gradius-style Space Shooter');
+  assert.ok(bridgeSrc.includes('รถรางเหมืองทองคำ'), 'Lobby must include Donkey Kong-style Minecart Rush');
+  assert.ok(bridgeSrc.includes('ปราสาทจอมเวทพิกเซล'), 'Lobby must include Side-View Castle Defense');
+  assert.ok(bridgeSrc.includes('keysHeld.fire = true'), 'bridge.js must wire Space to keysHeld.fire for shmup_shooter');
+});

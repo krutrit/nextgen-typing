@@ -1,15 +1,17 @@
-// src/arcade/mouse_quest.js - 16-bit Top-Down Mouse + Keyboard Arena Engine
+// src/arcade/mouse_quest.js - 16-bit Side-View Castle Defense Engine (Mouse + Keyboard)
 // Powers "Pixel Wizard's Bastion" (wizard_bastion) in NextGen Typing Arcade.
 // Pure JS with zero DOM dependencies for deterministic unit testing and 60 FPS performance.
 
 const VIEW_W = 640;
 const VIEW_H = 360;
-const ARENA_MIN_X = 32;
-const ARENA_MAX_X = 608;
-const ARENA_MIN_Y = 56;
-const ARENA_MAX_Y = 316;
+const GROUND_Y = 288;
+const ARENA_MIN_X = 24;
+const ARENA_MAX_X = 616;
+const ARENA_MIN_Y = 48;
 const HERO_RADIUS = 14;
-const HERO_SPEED = 2.6;
+const HERO_SPEED = 3.0;
+const GRAVITY = 0.48;
+const JUMP_VY = -9.2;
 const HITBOX_FORGIVENESS = 8;
 const CLICK_DEBOUNCE_MS = 120;
 const INVULN_FRAMES = 108; // 1.8 seconds at 60 FPS
@@ -52,57 +54,15 @@ function pointToSegmentDist(px, py, x1, y1, x2, y2) {
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
 }
 
-function resolveCircleRect(entity, rect) {
-  const closestX = clamp(entity.x, rect.x, rect.x + rect.w);
-  const closestY = clamp(entity.y, rect.y, rect.y + rect.h);
-  const dx = entity.x - closestX;
-  const dy = entity.y - closestY;
-  const distSq = dx * dx + dy * dy;
-  const r = entity.r || HERO_RADIUS;
-
-  if (distSq >= r * r) return false;
-
-  if (distSq === 0) {
-    // Center inside rect: push out along nearest edge
-    const leftDist = Math.abs(entity.x - rect.x);
-    const rightDist = Math.abs(rect.x + rect.w - entity.x);
-    const topDist = Math.abs(entity.y - rect.y);
-    const bottomDist = Math.abs(rect.y + rect.h - entity.y);
-    const minDist = Math.min(leftDist, rightDist, topDist, bottomDist);
-    if (minDist === leftDist) entity.x = rect.x - r;
-    else if (minDist === rightDist) entity.x = rect.x + rect.w + r;
-    else if (minDist === topDist) entity.y = rect.y - r;
-    else entity.y = rect.y + rect.h + r;
-    return true;
-  }
-
-  const dist = Math.sqrt(distSq);
-  const overlap = r - dist;
-  entity.x += (dx / dist) * overlap;
-  entity.y += (dy / dist) * overlap;
-  return true;
-}
-
-function buildPillars(stage) {
-  if (stage <= 1) return [];
-  if (stage === 2) {
+function buildPlatforms(stage) {
+  if (stage <= 1) {
     return [
-      { x: 168, y: 158, w: 36, h: 36 },
-      { x: 436, y: 158, w: 36, h: 36 }
-    ];
-  }
-  if (stage === 3) {
-    return [
-      { x: 158, y: 176, w: 36, h: 36 },
-      { x: 446, y: 176, w: 36, h: 36 },
-      { x: 302, y: 98, w: 36, h: 36 }
+      { x: 260, y: 215, w: 120, h: 16 }
     ];
   }
   return [
-    { x: 164, y: 112, w: 36, h: 36 },
-    { x: 440, y: 112, w: 36, h: 36 },
-    { x: 164, y: 234, w: 36, h: 36 },
-    { x: 440, y: 234, w: 36, h: 36 }
+    { x: 90, y: 215, w: 120, h: 16 },
+    { x: 430, y: 215, w: 120, h: 16 }
   ];
 }
 
@@ -121,6 +81,8 @@ function createGame(lessonCharsInput, stageInput = 1) {
   const game = {
     mode: 'mouse_arcade',
     gameKey: 'wizard_bastion',
+    viewMode: 'side_view',
+    groundY: GROUND_Y,
     width: VIEW_W,
     height: VIEW_H,
     stage: startStage,
@@ -136,14 +98,16 @@ function createGame(lessonCharsInput, stageInput = 1) {
     phaseTimer: PHASE_DURATION,
     hero: {
       x: 320,
-      y: 200,
+      y: GROUND_Y - HERO_RADIUS,
       vx: 0,
       vy: 0,
       r: HERO_RADIUS,
       facing: 1,
       aimAngle: 0,
       invulnTimer: 0,
-      walkPhase: 0
+      walkPhase: 0,
+      onGround: true,
+      dropTimer: 0
     },
     crosshair: {
       x: 320,
@@ -152,6 +116,7 @@ function createGame(lessonCharsInput, stageInput = 1) {
       lastAction: null,
       feedbackTimer: 0
     },
+    platforms: [],
     pillars: [],
     dangerZones: [],
     pickups: [],
@@ -185,67 +150,136 @@ function createGame(lessonCharsInput, stageInput = 1) {
 
     _makeEnemy(type, x, y) {
       const id = `e_${this._nextId++}`;
-      const baseSpeed = 0.55 + Math.min(0.45, (this.stage - 1) * 0.08);
+      const baseSpeed = 0.6 + Math.min(0.45, (this.stage - 1) * 0.08);
       if (type === 'slime_fire') {
+        const r = 15;
         return {
-          id, x, y, vx: 0, vy: 0, r: 15,
+          id,
+          x: clamp(x, ARENA_MIN_X, ARENA_MAX_X),
+          y: GROUND_Y - r,
+          vx: 0,
+          vy: 0,
+          r,
           type: 'slime_fire',
           color: 'orange',
-          hp: 1, maxHp: 1, shield: 0,
-          char: '', chars: [], charIndex: 0,
-          alive: true, hitFlash: 0,
+          flying: false,
+          hp: 1,
+          maxHp: 1,
+          shield: 0,
+          char: '',
+          chars: [],
+          charIndex: 0,
+          alive: true,
+          hitFlash: 0,
           speed: baseSpeed
         };
       }
       if (type === 'golem_ice') {
+        const baseY = clamp(y, 95, 210);
         return {
-          id, x, y, vx: 0, vy: 0, r: 17,
+          id,
+          x: clamp(x, ARENA_MIN_X, ARENA_MAX_X),
+          y: baseY,
+          baseY,
+          hoverPhase: (this._nextId * 1.1) % (Math.PI * 2),
+          vx: 0,
+          vy: 0,
+          r: 17,
           type: 'golem_ice',
           color: 'blue',
-          hp: 1, maxHp: 1, shield: 1,
-          char: '', chars: [], charIndex: 0,
-          alive: true, hitFlash: 0,
-          speed: baseSpeed * 0.82
+          flying: true,
+          hp: 1,
+          maxHp: 1,
+          shield: 1,
+          char: '',
+          chars: [],
+          charIndex: 0,
+          alive: true,
+          hitFlash: 0,
+          speed: baseSpeed * 0.85
         };
       }
       if (type === 'boss_rune') {
         const len = Math.min(3, 2 + Math.floor((this.stage - 3) / 2));
         const chars = [];
         for (let i = 0; i < len; i++) chars.push(this._nextChar());
+        const baseY = clamp(y, 75, 155);
         return {
-          id, x, y, vx: 0, vy: 0, r: 20,
+          id,
+          x: clamp(x, ARENA_MIN_X, ARENA_MAX_X),
+          y: baseY,
+          baseY,
+          hoverPhase: (this._nextId * 0.9) % (Math.PI * 2),
+          vx: 0,
+          vy: 0,
+          r: 20,
           type: 'boss_rune',
           color: 'gold',
-          hp: chars.length, maxHp: chars.length, shield: 0,
-          char: chars[0], chars, charIndex: 0,
-          alive: true, hitFlash: 0,
+          flying: true,
+          hp: chars.length,
+          maxHp: chars.length,
+          shield: 0,
+          char: chars[0],
+          chars,
+          charIndex: 0,
+          alive: true,
+          hitFlash: 0,
           speed: baseSpeed * 0.65
         };
       }
       // bat_rune
       const ch = this._nextChar();
+      const baseY = clamp(y, 75, 155);
       return {
-        id, x, y, vx: 0, vy: 0, r: 15,
+        id,
+        x: clamp(x, ARENA_MIN_X, ARENA_MAX_X),
+        y: baseY,
+        baseY,
+        hoverPhase: (this._nextId * 1.3) % (Math.PI * 2),
+        vx: 0,
+        vy: 0,
+        r: 15,
         type: 'bat_rune',
         color: 'gold',
-        hp: 1, maxHp: 1, shield: 0,
-        char: ch, chars: [ch], charIndex: 0,
-        alive: true, hitFlash: 0,
+        flying: true,
+        hp: 1,
+        maxHp: 1,
+        shield: 0,
+        char: ch,
+        chars: [ch],
+        charIndex: 0,
+        alive: true,
+        hitFlash: 0,
         speed: baseSpeed * 0.78
       };
     },
 
-    _pickSafeSpawnPoint() {
-      const anchors = [
-        { x: 96, y: 100 },
-        { x: 544, y: 100 },
-        { x: 96, y: 276 },
-        { x: 544, y: 276 },
-        { x: 320, y: 82 },
-        { x: 320, y: 292 },
-        { x: 80, y: 196 },
-        { x: 560, y: 196 }
-      ];
+    _pickSafeSpawnPoint(type) {
+      let anchors;
+      if (type === 'slime_fire') {
+        anchors = [
+          { x: 40, y: GROUND_Y - 15 },
+          { x: 600, y: GROUND_Y - 15 },
+          { x: 64, y: GROUND_Y - 15 },
+          { x: 576, y: GROUND_Y - 15 }
+        ];
+      } else if (type === 'golem_ice') {
+        anchors = [
+          { x: 56, y: 155 },
+          { x: 584, y: 155 },
+          { x: 96, y: 120 },
+          { x: 544, y: 185 }
+        ];
+      } else {
+        anchors = [
+          { x: 88, y: 100 },
+          { x: 552, y: 100 },
+          { x: 320, y: 88 },
+          { x: 160, y: 132 },
+          { x: 480, y: 132 }
+        ];
+      }
+
       for (let i = 0; i < anchors.length; i++) {
         const pt = anchors[(this._spawnCursor + i) % anchors.length];
         const dist = Math.hypot(pt.x - this.hero.x, pt.y - this.hero.y);
@@ -254,7 +288,17 @@ function createGame(lessonCharsInput, stageInput = 1) {
           return { x: pt.x, y: pt.y };
         }
       }
-      return { x: 96, y: 100 };
+      // Fallback to farthest anchor
+      let farthest = anchors[0];
+      let bestDist = -1;
+      for (const pt of anchors) {
+        const d = Math.hypot(pt.x - this.hero.x, pt.y - this.hero.y);
+        if (d > bestDist) {
+          bestDist = d;
+          farthest = pt;
+        }
+      }
+      return { x: farthest.x, y: farthest.y };
     },
 
     _spawnNextEnemy() {
@@ -269,33 +313,35 @@ function createGame(lessonCharsInput, stageInput = 1) {
         const cycle = ['slime_fire', 'golem_ice', 'bat_rune'];
         type = cycle[this._spawnCursor % cycle.length];
       }
-      const pt = this._pickSafeSpawnPoint();
+      const pt = this._pickSafeSpawnPoint(type);
       this.enemies.push(this._makeEnemy(type, pt.x, pt.y));
     },
 
     _spawnPickup(type, x, y) {
       const px = clamp(x, ARENA_MIN_X + 16, ARENA_MAX_X - 16);
-      const py = clamp(y, ARENA_MIN_Y + 16, ARENA_MAX_Y - 16);
+      const py = clamp(y, ARENA_MIN_Y + 16, GROUND_Y - 10);
       this.pickups.push({
         id: `pk_${this._nextId++}`,
         x: px,
         y: py,
+        vy: 0,
         r: 10,
         type,
         collected: false,
+        onGround: false,
         bobPhase: 0
       });
     },
 
     _spawnDangerZone() {
-      const x = clamp(this.hero.x + ((this._nextId % 2 === 0 ? 1 : -1) * 18), ARENA_MIN_X + 36, ARENA_MAX_X - 36);
-      const y = clamp(this.hero.y + ((this._nextId % 3 === 0 ? 1 : -1) * 14), ARENA_MIN_Y + 36, ARENA_MAX_Y - 36);
+      const x = clamp(this.hero.x + ((this._nextId % 2 === 0 ? 1 : -1) * 18), ARENA_MIN_X + 32, ARENA_MAX_X - 32);
+      const y = GROUND_Y - 12;
       const maxTimer = this.stage <= 2 ? 120 : 96; // 1.6s–2.0s telegraphed warning
       this.dangerZones.push({
         id: `dz_${this._nextId++}`,
         x,
         y,
-        r: 34,
+        r: 28,
         timer: maxTimer,
         maxTimer,
         active: false,
@@ -319,7 +365,7 @@ function createGame(lessonCharsInput, stageInput = 1) {
       this.score += gained;
       this.pushEvent('defeat', enemy.x, enemy.y, { text: `+${gained}`, color: enemy.color });
 
-      // Drop helpful pickups for arrow-key collection
+      // Drop helpful pickups that fall onto balconies / castle bridge
       const hasActiveHeart = this.pickups.some(p => !p.collected && p.type === 'heart');
       if (this.hearts < this.maxHearts && !hasActiveHeart && (enemy.type === 'bat_rune' || enemy.type === 'boss_rune' || this.defeatedCount % 3 === 0)) {
         this._spawnPickup('heart', enemy.x, enemy.y);
@@ -336,21 +382,15 @@ function createGame(lessonCharsInput, stageInput = 1) {
       this.combo = 0;
       this.hero.invulnTimer = INVULN_FRAMES;
 
-      // Knockback away from threat
-      let dx = this.hero.x - sourceX;
-      let dy = this.hero.y - sourceY;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 0.001) {
-        dx = -this.hero.facing;
-        dy = 0;
-      } else {
-        dx /= dist;
-        dy /= dist;
+      // Side-view horizontal knockback away from threat + tiny recoil hop
+      let dir = this.hero.x >= sourceX ? 1 : -1;
+      if (Math.abs(this.hero.x - sourceX) < 0.001) {
+        dir = -this.hero.facing;
       }
-      this.hero.x = clamp(this.hero.x + dx * 28, ARENA_MIN_X, ARENA_MAX_X);
-      this.hero.y = clamp(this.hero.y + dy * 28, ARENA_MIN_Y, ARENA_MAX_Y);
-      for (const pillar of this.pillars) {
-        resolveCircleRect(this.hero, pillar);
+      this.hero.x = clamp(this.hero.x + dir * 28, ARENA_MIN_X, ARENA_MAX_X);
+      if (this.hero.onGround) {
+        this.hero.vy = -3.8;
+        this.hero.onGround = false;
       }
 
       this.pushEvent('hurt', this.hero.x, this.hero.y, { text: '-1 ♥', color: '#ef4444' });
@@ -370,7 +410,8 @@ function createGame(lessonCharsInput, stageInput = 1) {
       this.targetDefeats = 8 + (this.stage - 1) * 2;
       this.phase = 'combat';
       this.phaseTimer = PHASE_DURATION;
-      this.pillars = buildPillars(this.stage);
+      this.platforms = buildPlatforms(this.stage);
+      this.pillars = [];
       this.dangerZones = [];
       this.pickups = [];
       this.enemies = [];
@@ -383,14 +424,16 @@ function createGame(lessonCharsInput, stageInput = 1) {
 
       this.hero = {
         x: 320,
-        y: 200,
+        y: GROUND_Y - HERO_RADIUS,
         vx: 0,
         vy: 0,
         r: HERO_RADIUS,
         facing: 1,
         aimAngle: 0,
         invulnTimer: 0,
-        walkPhase: 0
+        walkPhase: 0,
+        onGround: true,
+        dropTimer: 0
       };
       this.crosshair = {
         x: 320,
@@ -400,13 +443,18 @@ function createGame(lessonCharsInput, stageInput = 1) {
         feedbackTimer: 0
       };
 
-      // Gentle opening wave: 1 slime_fire, 1 golem_ice, 1 bat_rune spaced safely from hero
-      this.enemies.push(this._makeEnemy('slime_fire', 120, 128));
-      this.enemies.push(this._makeEnemy('golem_ice', 520, 128));
-      this.enemies.push(this._makeEnemy('bat_rune', 320, 82));
+      // Gentle opening wave: 1 ground slime_fire, 1 mid-sky golem_ice, 1 upper-sky bat_rune
+      this.enemies.push(this._makeEnemy('slime_fire', 80, GROUND_Y - 15));
+      this.enemies.push(this._makeEnemy('golem_ice', 540, 165));
+      this.enemies.push(this._makeEnemy('bat_rune', 320, 105));
 
-      // Starter star pickup to encourage arrow-key movement
-      this._spawnPickup('star', 320, 286);
+      // Starter star pickup on the first balcony to encourage jumping with ArrowUp
+      const starterPlat = this.platforms[0];
+      if (starterPlat) {
+        this._spawnPickup('star', starterPlat.x + starterPlat.w / 2, starterPlat.y - 10);
+      } else {
+        this._spawnPickup('star', 180, GROUND_Y - 10);
+      }
     },
 
     reset() {
@@ -521,7 +569,7 @@ function createGame(lessonCharsInput, stageInput = 1) {
         return { handled: true, action: spellType, hit: false, defeated: false, wrongButton: true, target };
       }
 
-      // Ice Golem with active blue shield
+      // Flying Ice Gargoyle (golem_ice) with active blue shield
       if (target.type === 'golem_ice' && target.shield > 0) {
         if (effectiveButton === 2) {
           target.shield = 0;
@@ -538,13 +586,13 @@ function createGame(lessonCharsInput, stageInput = 1) {
           this.pushEvent('hit_enemy', target.x, target.y, { text: 'BREAK! ❄️', color: '#38bdf8' });
           return { handled: true, action: spellType, hit: true, defeated: false, wrongButton: false, target };
         }
-        // Left-clicked a shielded ice golem -> gentle hint, no heart loss
+        // Left-clicked a shielded ice gargoyle -> gentle hint, no heart loss
         this.hintMessage = { text: 'ลองคลิกขวา ❄️', timer: 120 };
         this.pushEvent('wrong_click', target.x, target.y, { text: this.hintMessage.text, color: '#38bdf8' });
         return { handled: true, action: spellType, hit: false, defeated: false, wrongButton: true, target };
       }
 
-      // Fire Slime OR unshielded orange Golem
+      // Ground Fire Slime OR unshielded orange Gargoyle
       if (effectiveButton === 0) {
         target.hp -= 1;
         target.hitFlash = 10;
@@ -629,6 +677,7 @@ function createGame(lessonCharsInput, stageInput = 1) {
 
       // 2. Timers
       if (h.invulnTimer > 0) h.invulnTimer = Math.max(0, h.invulnTimer - step);
+      if (h.dropTimer > 0) h.dropTimer = Math.max(0, h.dropTimer - step);
       if (this.crosshair.feedbackTimer > 0) this.crosshair.feedbackTimer = Math.max(0, this.crosshair.feedbackTimer - step);
       if (this.hintMessage.timer > 0) {
         this.hintMessage.timer = Math.max(0, this.hintMessage.timer - step);
@@ -643,43 +692,84 @@ function createGame(lessonCharsInput, stageInput = 1) {
         this.phaseTimer = PHASE_DURATION;
       }
 
-      // 3. Hero 4-way Arrow movement
+      // 3. Side-View Hero Physics (Walk Left/Right, Jump with ArrowUp, Drop through balcony with ArrowDown)
       let moveX = 0;
-      let moveY = 0;
       if (keysHeld.left) moveX -= 1;
       if (keysHeld.right) moveX += 1;
-      if (keysHeld.up) moveY -= 1;
-      if (keysHeld.down) moveY += 1;
 
-      if (moveX !== 0 || moveY !== 0) {
-        const mag = Math.hypot(moveX, moveY);
-        moveX /= mag;
-        moveY /= mag;
+      if (moveX !== 0) {
         h.vx = moveX * HERO_SPEED;
-        h.vy = moveY * HERO_SPEED;
         h.x += h.vx * step;
-        h.y += h.vy * step;
-        h.walkPhase += 0.22 * step;
-        if (moveX < 0) h.facing = -1;
-        else if (moveX > 0) h.facing = 1;
+        h.walkPhase += 0.24 * step;
+        h.facing = moveX < 0 ? -1 : 1;
       } else {
         h.vx = 0;
+      }
+      h.x = clamp(h.x, ARENA_MIN_X, ARENA_MAX_X);
+
+      // Drop through balcony platform cleanly when pressing Down on a balcony
+      if (keysHeld.down && h.onGround && h.y < GROUND_Y - h.r - 1) {
+        h.dropTimer = 14;
+        h.onGround = false;
+        h.y += 4;
+        h.vy = 1.5;
+      } else if ((keysHeld.up || keysHeld.jump) && h.onGround) {
+        h.vy = JUMP_VY;
+        h.onGround = false;
+      }
+
+      // Vertical gravity & one-way balcony / ground landing
+      const prevBottom = h.y + h.r;
+      h.vy = Math.min(14, h.vy + GRAVITY * step);
+      h.y += h.vy * step;
+      const newBottom = h.y + h.r;
+      h.onGround = false;
+
+      if (h.vy >= 0 && h.dropTimer <= 0) {
+        for (const plat of this.platforms) {
+          const withinX = (h.x + h.r * 0.6 >= plat.x) && (h.x - h.r * 0.6 <= plat.x + plat.w);
+          if (withinX && prevBottom <= plat.y + 6 && newBottom >= plat.y) {
+            h.y = plat.y - h.r;
+            h.vy = 0;
+            h.onGround = true;
+            break;
+          }
+        }
+      }
+
+      if (h.y + h.r >= GROUND_Y) {
+        h.y = GROUND_Y - h.r;
         h.vy = 0;
+        h.onGround = true;
+      }
+      if (h.y < ARENA_MIN_Y) {
+        h.y = ARENA_MIN_Y;
+        if (h.vy < 0) h.vy = 0;
       }
 
-      // Clamp to arena bounds & resolve stone pillar collisions
-      h.x = clamp(h.x, ARENA_MIN_X, ARENA_MAX_X);
-      h.y = clamp(h.y, ARENA_MIN_Y, ARENA_MAX_Y);
-      for (const pillar of this.pillars) {
-        resolveCircleRect(h, pillar);
-      }
-      h.x = clamp(h.x, ARENA_MIN_X, ARENA_MAX_X);
-      h.y = clamp(h.y, ARENA_MIN_Y, ARENA_MAX_Y);
-
-      // 4. Pickups collection
+      // 4. Pickups gravity & collection
       for (const p of this.pickups) {
         if (p.collected) continue;
         p.bobPhase += 0.1 * step;
+        if (!p.onGround) {
+          const pPrevBottom = p.y + p.r;
+          p.vy = Math.min(6, (p.vy || 0) + 0.25 * step);
+          p.y += p.vy * step;
+          const pNewBottom = p.y + p.r;
+          for (const plat of this.platforms) {
+            if (p.x >= plat.x && p.x <= plat.x + plat.w && pPrevBottom <= plat.y + 6 && pNewBottom >= plat.y) {
+              p.y = plat.y - p.r;
+              p.vy = 0;
+              p.onGround = true;
+              break;
+            }
+          }
+          if (!p.onGround && pNewBottom >= GROUND_Y) {
+            p.y = GROUND_Y - p.r;
+            p.vy = 0;
+            p.onGround = true;
+          }
+        }
         const dist = Math.hypot(h.x - p.x, h.y - p.y);
         if (dist <= h.r + p.r + 6) {
           p.collected = true;
@@ -698,7 +788,7 @@ function createGame(lessonCharsInput, stageInput = 1) {
         }
       }
 
-      // 5. Danger zones (telegraphed Arrow-key dodge circles)
+      // 5. Sky-dropping Danger Zones (telegraphed vertical sky-beam/meteor strike zones)
       if (this.phase === 'move' || this.stage >= 2) {
         this._dangerCooldown -= step;
         if (this._dangerCooldown <= 0 && this.dangerZones.length < 2) {
@@ -712,31 +802,46 @@ function createGame(lessonCharsInput, stageInput = 1) {
         if (dz.timer <= 0 && !dz.resolved) {
           dz.active = true;
           dz.resolved = true;
-          const dist = Math.hypot(h.x - dz.x, h.y - dz.y);
-          if (dist <= dz.r + h.r * 0.5) {
+          if (Math.abs(h.x - dz.x) <= dz.r + h.r * 0.5) {
             this._hurtHero(dz.x, dz.y);
           }
           this.dangerZones.splice(i, 1);
         }
       }
 
-      // 6. Enemy movement & contact damage
+      // 6. Side-View Enemy movement & contact damage
       const speedMult = this.phase === 'rune' ? 0.5 : 1.0;
       for (const e of this.enemies) {
         if (!e.alive) continue;
         if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - step);
 
         const dx = h.x - e.x;
-        const dy = h.y - e.y;
-        const dist = Math.hypot(dx, dy) || 1;
         const moveSpd = e.speed * speedMult;
-        e.vx = (dx / dist) * moveSpd;
-        e.vy = (dy / dist) * moveSpd;
-        e.x = clamp(e.x + e.vx * step, ARENA_MIN_X, ARENA_MAX_X);
-        e.y = clamp(e.y + e.vy * step, ARENA_MIN_Y, ARENA_MAX_Y);
 
-        for (const pillar of this.pillars) {
-          resolveCircleRect(e, pillar);
+        if (!e.flying) {
+          // Ground slime marches along castle rampart bridge
+          e.vx = Math.abs(dx) > 1 ? Math.sign(dx) * moveSpd : 0;
+          e.vy = 0;
+          e.x = clamp(e.x + e.vx * step, ARENA_MIN_X, ARENA_MAX_X);
+          e.y = GROUND_Y - e.r;
+        } else if (e.type === 'golem_ice') {
+          // Flying Ice Gargoyle glides across mid-sky (y: 95..210)
+          e.vx = Math.abs(dx) > 2 ? Math.sign(dx) * moveSpd : 0;
+          e.hoverPhase = (e.hoverPhase || 0) + 0.06 * speedMult * step;
+          e.baseY = clamp(typeof e.baseY === 'number' ? e.baseY : e.y, 95, 210);
+          const targetY = clamp(e.baseY + Math.sin(e.hoverPhase) * 14, 95, 210);
+          e.vy = (targetY - e.y) * 0.2;
+          e.x = clamp(e.x + e.vx * step, ARENA_MIN_X, ARENA_MAX_X);
+          e.y = clamp(e.y + e.vy * step, 95, 210);
+        } else {
+          // Rune Bat / Rune Boss drifts across upper sky (y: 75..155)
+          e.vx = Math.abs(dx) > 2 ? Math.sign(dx) * moveSpd : 0;
+          e.hoverPhase = (e.hoverPhase || 0) + 0.05 * speedMult * step;
+          e.baseY = clamp(typeof e.baseY === 'number' ? e.baseY : e.y, 75, 155);
+          const targetY = clamp(e.baseY + Math.sin(e.hoverPhase) * 12, 75, 155);
+          e.vy = (targetY - e.y) * 0.2;
+          e.x = clamp(e.x + e.vx * step, ARENA_MIN_X, ARENA_MAX_X);
+          e.y = clamp(e.y + e.vy * step, 75, 155);
         }
 
         const contactDist = Math.hypot(h.x - e.x, h.y - e.y);

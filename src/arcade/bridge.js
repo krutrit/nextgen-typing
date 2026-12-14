@@ -78,17 +78,32 @@ const ArcadeSFX = {
 };
 
 const GAME_META = {
-  rune_coder: { icon: '🌲', name: 'นักผจญภัยป่าเอลฟ์', biome: '🍄 Super Mario 16-Bit' },
-  crystal_reflector: { icon: '⚡', name: 'ฮีโร่หอคอยคริสตัล', biome: '🔮 Mega Man X 16-Bit' },
-  dungeon_relic: { icon: '🏛️', name: 'นักวิ่งวิหารทองคำ', biome: '💨 Sonic 16-Bit' },
+  rune_coder: {
+    icon: '🌲',
+    name: 'นักผจญภัยป่าเอลฟ์',
+    biome: '16-Bit Platformer (สไตล์ Mario) • วิ่ง-กระโดด-โหม่งบล็อก-ร่ายเวทย์',
+    controls: '⬅️➡️ วิ่ง | Space/⬆️ กระโดด | ⌨️ พิมพ์อักษรร่ายเวทย์'
+  },
+  crystal_reflector: {
+    icon: '🚀',
+    name: 'ยานพิฆาตคริสตัล',
+    biome: '16-Bit Space Shooter (สไตล์ Gradius) • บิน 4 ทิศ-ยิงเลเซอร์-มิสไซล์อักษร',
+    controls: '⬆️⬇️⬅️➡️ บินหลบ | Space ยิงเลเซอร์ | ⌨️ พิมพ์อักษรยิงมิสไซล์'
+  },
+  dungeon_relic: {
+    icon: '⛏️',
+    name: 'รถรางเหมืองทองคำ',
+    biome: '16-Bit Minecart Rush (สไตล์ Donkey Kong) • รถรางซิ่ง-กระโดด-ก้มหลบ-พังประตูรูน',
+    controls: 'Space/⬆️ กระโดดข้ามเหว | ⬇️ ก้มหลบหินงอก | ⌨️ พิมพ์อักษรพังประตู'
+  },
   wizard_bastion: {
     title: 'ปราสาทจอมเวทพิกเซล',
     name: 'ปราสาทจอมเวทพิกเซล',
-    subtitle: '16-Bit RPG • ลูกศร + เมาส์ซ้าย/ขวา + พิมพ์รูน',
-    biome: '16-Bit RPG • ลูกศร + เมาส์ซ้าย/ขวา + พิมพ์รูน',
+    subtitle: '16-Bit Side-View Castle Defense • ลูกศร-เล็งเมาส์-คลิกซ้าย/ขวา-พิมพ์รูน',
+    biome: '16-Bit Side-View Castle Defense • ลูกศร-เล็งเมาส์-คลิกซ้าย/ขวา-พิมพ์รูน',
     icon: '🧙‍♂️',
     theme: 'bastion',
-    controls: '⬅️⬆️⬇️➡️ เดิน | 🖱️ซ้าย 🔥 | 🖱️ขวา ❄️ | ⌨️ พิมพ์อักษร'
+    controls: '⬅️➡️ เดิน | ⬆️ กระโดด | 🖱️ซ้าย 🔥 | 🖱️ขวา ❄️ | ⌨️ พิมพ์รูน'
   }
 };
 
@@ -166,47 +181,47 @@ const ArcadeBridge = {
         </div>
 
         <div class="arcade-grid">
-          <!-- Game 1: Elven Mario Side-Scroller -->
+          <!-- Game 1: Elven Mario Platformer -->
           <div class="arcade-card arcade-card--elven" data-game="rune_coder">
-            <span class="arcade-badge">16-BIT MARIO</span>
+            <span class="arcade-badge">16-BIT PLATFORMER</span>
             <div class="arcade-icon-pedestal">🌲</div>
             <div class="arcade-name">นักผจญภัยป่าเอลฟ์</div>
-            <div class="arcade-biome">🍄 Side-Scrolling 16-Bit</div>
-            <div class="arcade-desc">วิ่งกระโดดเก็บเหรียญข้ามเหว พิมพ์อักษรบทเรียนยิงพลังเวทปราบสไลม์ แล้ววิ่งเข้าธงเส้นชัย!</div>
+            <div class="arcade-biome">16-Bit Platformer (สไตล์ Mario)</div>
+            <div class="arcade-desc">วิ่ง-กระโดด-โหม่งบล็อก ? เก็บเหรียญ และพิมพ์อักษรร่ายเวทย์ปราบสไลม์เข้าธงเส้นชัย!</div>
             <div class="arcade-tag">⬅➡ + Space + พิมพ์อักษร</div>
           </div>
 
-          <!-- Game 2: Crystal Mega Man X Side-Scroller -->
+          <!-- Game 2: Crystal Space Shooter (Gradius) -->
           <div class="arcade-card arcade-card--crystal" data-game="crystal_reflector">
-            <span class="arcade-badge">16-BIT MEGA X</span>
-            <div class="arcade-icon-pedestal">⚡</div>
-            <div class="arcade-name">ฮีโร่หอคอยคริสตัล</div>
-            <div class="arcade-biome">🔮 Side-Scrolling 16-Bit</div>
-            <div class="arcade-desc">กระโดดไต่แท่นลอยฟ้าในหอคอยคริสตัล พิมพ์อักษรยิงลำแสง Buster ทำลายโดรนป้องกัน!</div>
-            <div class="arcade-tag">⬅➡ + Space + พิมพ์อักษร</div>
+            <span class="arcade-badge">16-BIT SPACE SHOOTER</span>
+            <div class="arcade-icon-pedestal">🚀</div>
+            <div class="arcade-name">ยานพิฆาตคริสตัล</div>
+            <div class="arcade-biome">16-Bit Space Shooter (สไตล์ Gradius)</div>
+            <div class="arcade-desc">บิน 4 ทิศหลบอุกกาบาต กด Space ยิงเลเซอร์ และพิมพ์อักษรปล่อยมิสไซล์ถล่มยานคริสตัล!</div>
+            <div class="arcade-tag">⬆⬇⬅➡ + Space ยิง + พิมพ์อักษร</div>
           </div>
 
-          <!-- Game 3: Sun Temple Sonic Side-Scroller -->
+          <!-- Game 3: Minecart Rush (Donkey Kong) -->
           <div class="arcade-card arcade-card--temple" data-game="dungeon_relic">
-            <span class="arcade-badge">16-BIT SONIC</span>
-            <div class="arcade-icon-pedestal">🏛️</div>
-            <div class="arcade-name">นักวิ่งวิหารทองคำ</div>
-            <div class="arcade-biome">💨 Side-Scrolling 16-Bit</div>
-            <div class="arcade-desc">วิ่งตะลุยเหยียบแท่นสปริงเด้งสูง เก็บเหรียญทอง พิมพ์อักษรปลดผนึกหีบสมบัติสู่วิหาร!</div>
-            <div class="arcade-tag">⬅➡ + Space + พิมพ์อักษร</div>
+            <span class="arcade-badge">16-BIT MINECART RUSH</span>
+            <div class="arcade-icon-pedestal">⛏️</div>
+            <div class="arcade-name">รถรางเหมืองทองคำ</div>
+            <div class="arcade-biome">16-Bit Minecart Rush (สไตล์ Donkey Kong)</div>
+            <div class="arcade-desc">ซิ่งรถรางกระโดดข้ามเหว ก้มหลบหินงอก และพิมพ์อักษรพังประตูรูนทองคำสู่ทางออกเหมือง!</div>
+            <div class="arcade-tag">Space/⬆ กระโดด + ⬇ ก้ม + พิมพ์อักษร</div>
           </div>
 
-          <!-- Game 4: Pixel Wizard's Bastion (Arrows + Mouse L/R + Typing) -->
+          <!-- Game 4: Pixel Wizard's Bastion (Side-View Castle Defense) -->
           <div class="arcade-card arcade-card--bastion" data-game="wizard_bastion">
-            <span class="arcade-badge">16-BIT WIZARD</span>
+            <span class="arcade-badge">16-BIT CASTLE DEFENSE</span>
             <div class="arcade-icon-pedestal">🧙‍♂️</div>
             <div class="arcade-name">ปราสาทจอมเวทพิกเซล</div>
-            <div class="arcade-biome">✨ 16-Bit RPG • ครบทุกทักษะคอมพิวเตอร์</div>
-            <div class="arcade-desc">เดินหลบด้วยลูกศร เล็งเมาส์คลิกซ้ายยิงไฟ คลิกขวาแช่แข็ง และพิมพ์อักษรรูนปราบมอนสเตอร์!</div>
+            <div class="arcade-biome">16-Bit Side-View Castle Defense</div>
+            <div class="arcade-desc">วิ่งกระโดดบนสะพานปราสาท เล็งเมาส์คลิกซ้ายยิงไฟ คลิกขวาแช่แข็ง และพิมพ์อักษรรูน!</div>
             <div class="arcade-skill-badges">
-              <span class="arcade-tag">⬅⬆⬇➡ ลูกศร</span>
+              <span class="arcade-tag">⬅➡⬆ ลูกศร</span>
               <span class="arcade-tag">🖱️ เมาส์ ซ้าย/ขวา</span>
-              <span class="arcade-tag">⌨️ คีย์บอร์ด</span>
+              <span class="arcade-tag">⌨️ พิมพ์รูน</span>
             </div>
           </div>
         </div>
@@ -533,7 +548,7 @@ const ArcadeBridge = {
     // Bind isolated capture-phase keyboard listener
     this.abortController = new AbortController();
     const { signal } = this.abortController;
-    const keysHeld = { left: false, right: false, up: false, down: false, jump: false };
+    const keysHeld = { left: false, right: false, up: false, down: false, jump: false, fire: false };
 
     if (game.mode === 'mouse_arcade' && canvas && typeof canvas.addEventListener === 'function') {
       const getVirtualPos = (e) => {
@@ -579,7 +594,7 @@ const ArcadeBridge = {
       else if (e.code === 'ArrowRight') keysHeld.right = false;
       else if (e.code === 'ArrowUp') { keysHeld.up = false; keysHeld.jump = false; }
       else if (e.code === 'ArrowDown') keysHeld.down = false;
-      else if (e.code === 'Space') keysHeld.jump = false;
+      else if (e.code === 'Space') { keysHeld.jump = false; keysHeld.fire = false; }
     }, { signal, capture: true });
 
     window.addEventListener('keydown', (e) => {
@@ -632,7 +647,7 @@ const ArcadeBridge = {
       }
 
       // ---------------------------------------------
-      // 16-bit Side-Scrolling Platformer Controls
+      // 16-bit Side-Scrolling Platformer / Shmup / Minecart Controls
       // ---------------------------------------------
       if (game.mode === 'platformer') {
         if (game.status === 'lost') {
@@ -643,16 +658,22 @@ const ArcadeBridge = {
         }
         if (e.code === 'ArrowLeft') { keysHeld.left = true; return; }
         if (e.code === 'ArrowRight') { keysHeld.right = true; return; }
-        if (e.code === 'Space' || e.code === 'ArrowUp') { keysHeld.jump = true; return; }
+        if (e.code === 'ArrowUp') { keysHeld.up = true; keysHeld.jump = true; return; }
+        if (e.code === 'ArrowDown') { keysHeld.down = true; return; }
+        if (e.code === 'Space') { keysHeld.jump = true; keysHeld.fire = true; return; }
 
         if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          const activeChars = (game.targets || []).filter(t => !t.defeated).map(t => t.char);
+          const targetList = game.enemies || game.targets || [];
+          const activeChars = targetList
+            .filter(t => !t.defeated && t.alive !== false && t.char)
+            .map(t => t.char);
           const ch = resolveTypedChar(e, activeChars);
           if (ch) {
             const cast = game.castSpell(ch);
             if (cast && cast.hit && cast.target) {
-              const sx = Math.round(cast.target.x - game.cameraX + cast.target.w / 2);
-              const sy = Math.round(cast.target.y + cast.target.h / 2);
+              const camX = game.camX !== undefined ? game.camX : (game.cameraX || 0);
+              const sx = Math.round(cast.target.x - camX + (cast.target.w || 26) / 2);
+              const sy = Math.round(cast.target.y + (cast.target.h || 26) / 2);
               ArcadeSFX.unlock();
               view.spawnRing(sx, sy, '#fde047', 34);
               view.spawnBurst(sx, sy, '#f472b6', 14, 3.2);
@@ -828,15 +849,17 @@ const ArcadeBridge = {
           view.renderMouseArcade(game, dt);
         }
       } else if (game.mode === 'platformer') {
-        const ev = game.update(keysHeld, dt);
+        const ev = game.update(keysHeld, dt) || {};
         if (ev.jumped) ArcadeSFX.step();
-        if (ev.bounced) ArcadeSFX.rotate();
+        if (ev.fired || ev.laser) ArcadeSFX.fire();
+        if (ev.blockHit || ev.bonk) ArcadeSFX.unlock();
+        if (ev.bounced || ev.destroyed || ev.gateSmashed) ArcadeSFX.rotate();
         if (ev.coin) ArcadeSFX.queue();
         if (ev.damaged) {
           ArcadeSFX.bump();
           view.triggerShake(6, 12);
         }
-        if (ev.won && !session.victoryShown) {
+        if ((ev.won || game.status === 'won') && !session.victoryShown) {
           showVictoryOverlay();
         }
         view.renderPlatformer(game, dt);
