@@ -429,3 +429,27 @@ test('Arcade Performance: view.js caches parsed walls, avoids per-frame radial g
   view.renderRuneCoder(g, 2.0);
   assert.equal(view.time, 2.0, 'renderRuneCoder(game, dt) must advance view.time by dt for frame-rate independence');
 });
+
+test('Arcade 8-bit Pixel Mode: view.js provides pixel sprite engine with imageSmoothingEnabled=false', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const viewSrc = fs.readFileSync(path.join(__dirname, '../src/arcade/view.js'), 'utf-8');
+  const ArcadeView = require('../src/arcade/view.js');
+
+  assert.ok(viewSrc.includes('imageSmoothingEnabled = false'), 'view.js must disable image smoothing for crisp 8-bit pixels');
+  const view = new ArcadeView({ getContext: () => ({}), width: 640, height: 360 });
+  assert.equal(typeof view.drawPixelSprite, 'function', 'ArcadeView must expose drawPixelSprite() for 8-bit sprite rendering');
+});
+
+test('Arcade 8-bit Fullscreen: style.css uses pixelated 100vw/100vh layout and bridge.js provides fullscreen toggle', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const cssSrc = fs.readFileSync(path.join(__dirname, '../src/arcade/style.css'), 'utf-8');
+  const bridgeSrc = fs.readFileSync(path.join(__dirname, '../src/arcade/bridge.js'), 'utf-8');
+
+  assert.ok(cssSrc.includes('image-rendering: pixelated'), 'style.css must enforce image-rendering: pixelated');
+  assert.ok(cssSrc.includes('100vw') && cssSrc.includes('100vh'), 'style.css must expand game stage to full viewport (100vw x 100vh)');
+  assert.ok(bridgeSrc.includes('id="arcade-btn-fullscreen"'), 'bridge.js must include fullscreen toggle button');
+  assert.ok(bridgeSrc.includes('requestFullscreen'), 'bridge.js must support Browser Fullscreen API');
+  assert.ok(bridgeSrc.includes('640') && bridgeSrc.includes('360'), 'bridge.js must initialize 16:9 640x360 pixel canvas');
+});

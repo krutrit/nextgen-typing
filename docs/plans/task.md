@@ -47,3 +47,6 @@
 | Task 40: TDD RED/GREEN - Boost mechanical keyboard loudness with DynamicsCompressor | Completed | All 106/106 tests pass; boosted mechanical audio deployed to GitHub Pages |
 | Task 41: TDD RED/GREEN - Balance EN Shift frequency (Approach 1: Weighted & Word-Start Shift) | Completed | All 107/107 tests pass; stamped v1.57 (2026.12.14) and deployed |
 | Task 42: TDD RED/GREEN - Arcade Approach 1 (Static Backdrop+Island Cache, Zero-Blur, Wall Cache, Delta-Time) | Completed | All 109/109 tests pass; stamped v1.58 (2026.12.14) and deployed |
+| Task 43: TDD RED - Write tests for 8-bit Pixel Sprite Engine, Full-Viewport 100vw/100vh, and Fullscreen toggle | Completed | Both RED tests verified failing before implementation |
+| Task 44: TDD GREEN - Rebuild view.js as 8-bit Pixel RPG Engine and upgrade style.css + bridge.js for fullscreen | Completed | 12x12 pixel sprites, 640x360 pixelated 100vw/100vh, fullscreen toggle, and 8-bit Chiptune SFX |
+| Task 45: Full verification, version stamp & GitHub Pages deployment | Completed | All 111/111 tests pass; stamped v1.59 (2026.12.14) and deployed |

@@ -41,26 +41,26 @@ const ArcadeSFX = {
     } catch (_) {}
   },
 
-  step() { this.tone(330, 0.06, 'triangle', 0.09); },
-  queue() { this.tone(440, 0.06, 'sine', 0.08); },
+  step() { this.tone(330, 0.05, 'square', 0.08); },
+  queue() { this.tone(440, 0.05, 'square', 0.07); },
   rotate() {
-    this.tone(587.33, 0.08, 'sine', 0.1, 0);
-    this.tone(880, 0.1, 'sine', 0.08, 0.05);
+    this.tone(587.33, 0.06, 'square', 0.08, 0);
+    this.tone(880, 0.08, 'square', 0.07, 0.045);
   },
   unlock() {
-    this.tone(523.25, 0.1, 'triangle', 0.12, 0);
-    this.tone(659.25, 0.12, 'triangle', 0.12, 0.06);
-    this.tone(783.99, 0.18, 'sine', 0.14, 0.12);
+    this.tone(523.25, 0.07, 'square', 0.09, 0);
+    this.tone(659.25, 0.08, 'square', 0.09, 0.055);
+    this.tone(783.99, 0.14, 'square', 0.1, 0.11);
   },
-  push() { this.tone(180, 0.1, 'sawtooth', 0.08); },
+  push() { this.tone(165, 0.08, 'square', 0.09); },
   undo() {
-    this.tone(440, 0.07, 'sine', 0.09, 0);
-    this.tone(310, 0.1, 'sine', 0.09, 0.05);
+    this.tone(440, 0.06, 'square', 0.08, 0);
+    this.tone(293.66, 0.09, 'square', 0.08, 0.045);
   },
-  bump() { this.tone(120, 0.14, 'square', 0.1); },
+  bump() { this.tone(110, 0.12, 'square', 0.1); },
   victory() {
     const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((n, i) => this.tone(n, 0.22, 'triangle', 0.14, i * 0.09));
+    notes.forEach((n, i) => this.tone(n, 0.18, 'square', 0.1, i * 0.085));
   }
 };
 
@@ -108,10 +108,10 @@ const ArcadeBridge = {
       <div class="arcade-modal">
         <div class="arcade-header">
           <div class="arcade-title">
-            <span>🏰</span>
+            <span>🕹️</span>
             <div>
-              <div>หอคอยประลองปัญญา 2.5D (MMORPG Puzzle Arcade)</div>
-              <div class="arcade-subtitle">เลือกดินแดนแฟนตาซีเพื่อฝึกตรรกะด้วยลูกศร อักขระบทเรียน และ Spacebar</div>
+              <div>หอคอยประลองปัญญา 8-BIT RPG (PIXEL ARCADE)</div>
+              <div class="arcade-subtitle">เลือกดินแดนพิกเซล 8-bit เต็มจอ เพื่อฝึกตรรกะด้วยลูกศร อักขระบทเรียน และ Spacebar</div>
             </div>
           </div>
           <button type="button" id="arcade-lobby-close" class="arcade-close-btn" aria-label="ปิด">✕</button>
@@ -128,30 +128,30 @@ const ArcadeBridge = {
         <div class="arcade-grid">
           <!-- Game 1: Rune Coder -->
           <div class="arcade-card arcade-card--elven" data-game="rune_coder">
-            <span class="arcade-badge">2.5D Scratch</span>
+            <span class="arcade-badge">8-BIT SCRATCH</span>
             <div class="arcade-icon-pedestal">⚔️</div>
             <div class="arcade-name">วงกตศิลาจารึก</div>
-            <div class="arcade-biome">🌲 ป่าเอลฟ์โบราณ</div>
+            <div class="arcade-biome">🌲 ป่าเอลฟ์ 8-Bit</div>
             <div class="arcade-desc">วางแผนป้อนคำสั่งลูกศรล่วงหน้า พิมพ์อักขระร่ายเวทปลดประตู แล้วเคาะ Spacebar รันโปรแกรม</div>
             <div class="arcade-tag">⬆⬇⬅➡ + อักษร + Space</div>
           </div>
 
           <!-- Game 2: Crystal Reflector -->
           <div class="arcade-card arcade-card--crystal" data-game="crystal_reflector">
-            <span class="arcade-badge">2.5D Optics</span>
+            <span class="arcade-badge">8-BIT OPTICS</span>
             <div class="arcade-icon-pedestal">🔮</div>
             <div class="arcade-name">หอคอยกระจกสะท้อน</div>
-            <div class="arcade-biome">✨ หอคอยคริสตัลนภา</div>
+            <div class="arcade-biome">✨ หอคอยคริสตัล 8-Bit</div>
             <div class="arcade-desc">บังคับจอมเวทเดินไปใกล้กระจก เคาะ Spacebar หมุนมุมสะท้อนแสง พิมพ์อักขระปลุกเสาโอเบลิสก์</div>
             <div class="arcade-tag">⬆⬇⬅➡ + Space + อักษร</div>
           </div>
 
           <!-- Game 3: Dungeon Relic -->
           <div class="arcade-card arcade-card--temple" data-game="dungeon_relic">
-            <span class="arcade-badge">2.5D Sokoban</span>
+            <span class="arcade-badge">8-BIT SOKOBAN</span>
             <div class="arcade-icon-pedestal">📦</div>
             <div class="arcade-name">หีบสมบัติวงเวท</div>
-            <div class="arcade-biome">🏛️ วิหารทองคำโบราณ</div>
+            <div class="arcade-biome">🏛️ วิหารทองคำ 8-Bit</div>
             <div class="arcade-desc">พิมพ์อักขระปลดโซ่ตรวน ผลักหีบสมบัติเข้าสู่วงเวททองคำ เคาะ Spacebar ย้อนเวลาเมื่อเดินพลาด</div>
             <div class="arcade-tag">⬆⬇⬅➡ + อักษร + Space</div>
           </div>
@@ -232,7 +232,7 @@ const ArcadeBridge = {
     const meta = GAME_META[gameKey] || GAME_META.rune_coder;
     const container = document.createElement('div');
     container.id = 'arcade-game-container';
-    container.className = 'arcade-overlay';
+    container.className = 'arcade-overlay arcade-overlay--stage';
 
     container.innerHTML = `
       <div class="arcade-modal arcade-modal--stage">
@@ -240,7 +240,7 @@ const ArcadeBridge = {
           <div class="arcade-title">
             <span>${meta.icon}</span>
             <div>
-              <div>${meta.name}</div>
+              <div>${meta.name} (8-BIT)</div>
               <div class="arcade-subtitle">${meta.biome}</div>
             </div>
           </div>
@@ -249,12 +249,13 @@ const ArcadeBridge = {
             <span id="arcade-stars-pill" class="arcade-pill arcade-pill--stars">⭐ 0</span>
             <button type="button" id="arcade-btn-reset" class="arcade-action-btn" title="เริ่มด่านนี้ใหม่">🔄 รีเซ็ต</button>
             <button type="button" id="arcade-btn-shuffle" class="arcade-action-btn" title="สุ่มด่านใหม่">🎲 ด่านใหม่</button>
+            <button type="button" id="arcade-btn-fullscreen" class="arcade-action-btn" title="สลับเต็มจอมอนิเตอร์">⛶ เต็มจอ</button>
             <button type="button" id="arcade-btn-lobby" class="arcade-action-btn" title="กลับหน้ารวมเกม">🏠 เปลี่ยนเกม</button>
             <button type="button" id="arcade-game-exit" class="arcade-close-btn" aria-label="ออกจากเกม">✕</button>
           </div>
         </div>
         <div id="arcade-viewport" class="arcade-viewport-container">
-          <canvas id="arcade-canvas" width="800" height="560" class="arcade-canvas"></canvas>
+          <canvas id="arcade-canvas" width="640" height="360" class="arcade-canvas"></canvas>
         </div>
       </div>
     `;
@@ -265,7 +266,7 @@ const ArcadeBridge = {
     const view = new View(canvas);
     const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(window.devicePixelRatio, 1.25) : 1;
     if (typeof view.resize === 'function') {
-      view.resize(800, 560, dpr);
+      view.resize(640, 360, dpr);
     }
 
     const session = {
@@ -428,6 +429,18 @@ const ArcadeBridge = {
     if (resetBtn) resetBtn.onclick = resetCurrentStage;
     const shuffleBtn = document.getElementById('arcade-btn-shuffle');
     if (shuffleBtn) shuffleBtn.onclick = shuffleStage;
+    const fsBtn = document.getElementById('arcade-btn-fullscreen');
+    if (fsBtn) {
+      fsBtn.onclick = () => {
+        try {
+          if (document.fullscreenElement) {
+            if (typeof document.exitFullscreen === 'function') document.exitFullscreen();
+          } else if (typeof container.requestFullscreen === 'function') {
+            container.requestFullscreen();
+          }
+        } catch (_) {}
+      };
+    }
     const lobbyBtn = document.getElementById('arcade-btn-lobby');
     if (lobbyBtn) {
       lobbyBtn.onclick = () => {
@@ -605,6 +618,11 @@ const ArcadeBridge = {
       cancelAnimationFrame(this.animationFrameId);
       this.animationFrameId = null;
     }
+    try {
+      if (typeof document !== 'undefined' && document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+        document.exitFullscreen();
+      }
+    } catch (_) {}
     const container = document.getElementById('arcade-game-container');
     if (container) container.remove();
   }

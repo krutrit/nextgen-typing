@@ -1,31 +1,30 @@
-/* src/arcade/style.css - 2.5D MMORPG Fantasy Puzzle Arcade Styles */
+/* src/arcade/style.css - 8-bit NES/GBC Full-Screen RPG Puzzle Arcade Styles */
 
 .arcade-overlay {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at 50% 30%, rgba(18, 22, 48, 0.96), rgba(6, 9, 18, 0.99));
+  background: #070b18;
   z-index: 150;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
   font-family: 'Sarabun', 'Noto Sans Thai', Tahoma, system-ui, sans-serif;
-  color: #e2e8f0;
-  animation: arcadeFadeIn 0.2s ease-out;
+  color: #f8fafc;
 }
 
-@keyframes arcadeFadeIn {
-  from { opacity: 0; transform: scale(0.98); }
-  to { opacity: 1; transform: scale(1); }
+.arcade-overlay--stage {
+  padding: 0;
 }
 
+/* Classic NES / Dragon Quest RPG Window (Lobby) */
 .arcade-modal {
-  background: linear-gradient(180deg, #161b33 0%, #0f1324 100%);
-  border: 2px solid rgba(129, 140, 248, 0.55);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(99, 102, 241, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  border-radius: 1.25rem;
+  background: #0f1b4c;
+  border: 4px solid #f8fafc;
+  box-shadow: 0 0 0 4px #090d1f, 0 20px 50px rgba(0, 0, 0, 0.85);
+  border-radius: 4px;
   width: 100%;
-  max-width: 900px;
+  max-width: 920px;
   max-height: 94vh;
   overflow: hidden;
   position: relative;
@@ -33,41 +32,50 @@
   flex-direction: column;
 }
 
+/* Full-Viewport 100vw x 100vh Stage Container */
 .arcade-modal--stage {
-  max-width: 860px;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: #070b18;
 }
 
 .arcade-header {
-  padding: 0.9rem 1.25rem;
-  background: linear-gradient(180deg, #1e2545 0%, #141930 100%);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  padding: 0.55rem 1rem;
+  background: #10205c;
+  border-bottom: 3px solid #f8fafc;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .arcade-title {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 1.15rem;
+  gap: 0.55rem;
+  font-size: 1.05rem;
   font-weight: 800;
-  color: #fbbf24;
-  text-shadow: 0 2px 12px rgba(251, 191, 36, 0.35);
+  color: #fde047;
+  letter-spacing: 0.02em;
 }
 
 .arcade-subtitle {
-  font-size: 0.78rem;
-  color: #94a3b8;
+  font-size: 0.72rem;
+  color: #cbd5e1;
   font-weight: 500;
 }
 
 .arcade-header-actions {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   flex-wrap: wrap;
 }
 
@@ -75,186 +83,167 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.28rem 0.65rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  background: rgba(30, 41, 59, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  color: #e2e8f0;
+  padding: 0.25rem 0.6rem;
+  border-radius: 2px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  border: 2px solid #f8fafc;
 }
 
 .arcade-pill--stage {
-  background: rgba(99, 102, 241, 0.2);
-  border-color: rgba(129, 140, 248, 0.5);
-  color: #c7d2fe;
+  background: #1d4ed8;
+  color: #ffffff;
 }
 
 .arcade-pill--stars {
-  background: rgba(245, 158, 11, 0.18);
-  border-color: rgba(251, 191, 36, 0.5);
-  color: #fde68a;
+  background: #b45309;
+  color: #fef08a;
 }
 
 .arcade-action-btn {
-  background: #242b4a;
-  color: #e2e8f0;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  border-radius: 0.55rem;
-  padding: 0.32rem 0.68rem;
-  font-size: 0.76rem;
+  background: #1e293b;
+  border: 2px solid #94a3b8;
+  color: #f8fafc;
+  padding: 0.28rem 0.6rem;
+  border-radius: 2px;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  transition: all 0.15s ease;
+  gap: 0.25rem;
 }
 
 .arcade-action-btn:hover {
-  background: #334173;
-  border-color: #818cf8;
-  transform: translateY(-1px);
+  background: #334155;
+  border-color: #fde047;
+  color: #fde047;
 }
 
 .arcade-close-btn {
-  background: #242944;
-  color: #94a3b8;
-  border: 1px solid #3b426b;
-  border-radius: 0.55rem;
+  background: #991b1b;
+  border: 2px solid #fca5a5;
+  color: #ffffff;
   width: 2rem;
   height: 2rem;
+  border-radius: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  font-size: 0.95rem;
   font-weight: 800;
-  transition: all 0.15s ease;
 }
 
 .arcade-close-btn:hover {
-  background: #ef4444;
-  color: #ffffff;
-  border-color: #f87171;
+  background: #dc2626;
 }
 
-/* Lobby Realm Cards Grid */
+/* Lobby Banner */
 .arcade-lobby-banner {
-  padding: 0.85rem 1.5rem 0.25rem;
+  padding: 0.7rem 1.25rem;
+  background: #0a1236;
+  border-bottom: 2px solid #334155;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
 }
 
 .arcade-lesson-chars {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
+  flex-wrap: wrap;
   font-size: 0.8rem;
-  color: #cbd5e1;
+  color: #e2e8f0;
 }
 
 .arcade-char-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.55rem;
-  height: 1.55rem;
-  padding: 0 0.3rem;
-  background: #1e1b4b;
-  border: 1px solid #818cf8;
-  border-bottom-width: 3px;
-  border-radius: 0.35rem;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.4rem;
+  background: #2563eb;
+  border: 2px solid #f8fafc;
+  border-radius: 2px;
   color: #ffffff;
   font-weight: 800;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
 }
 
 .arcade-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(188px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1rem;
-  padding: 1.15rem 1.5rem 1.5rem;
+  padding: 1.15rem 1.25rem 1.35rem;
   overflow-y: auto;
+  background: #090e26;
 }
 
 .arcade-card {
-  background: #1a1e34;
-  border: 2px solid #2e355c;
-  border-bottom-width: 5px;
-  border-radius: 1.1rem;
-  padding: 1.35rem 1rem 1.15rem;
+  background: #10205c;
+  border: 3px solid #f8fafc;
+  box-shadow: 4px 4px 0 #040712;
+  border-radius: 2px;
+  padding: 1.25rem 1rem 1rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
-  overflow: hidden;
-}
-
-.arcade-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  opacity: 0.85;
 }
 
 .arcade-card--elven {
-  background: linear-gradient(180deg, #0d2b25 0%, #101e2b 100%);
-  border-color: #10b981;
+  background: #0d3326;
+  border-color: #4ade80;
 }
-.arcade-card--elven::before { background: linear-gradient(90deg, #34d399, #10b981); }
 
 .arcade-card--crystal {
-  background: linear-gradient(180deg, #1f1747 0%, #131632 100%);
-  border-color: #a855f7;
+  background: #1e164c;
+  border-color: #c084fc;
 }
-.arcade-card--crystal::before { background: linear-gradient(90deg, #38bdf8, #c084fc); }
 
 .arcade-card--temple {
-  background: linear-gradient(180deg, #331c0d 0%, #1c1518 100%);
-  border-color: #f59e0b;
+  background: #3b1c0a;
+  border-color: #fbbf24;
 }
-.arcade-card--temple::before { background: linear-gradient(90deg, #fbbf24, #f97316); }
 
 .arcade-card:hover {
-  transform: translateY(-6px) scale(1.015);
-  box-shadow: 0 18px 34px -8px rgba(0, 0, 0, 0.65), 0 0 22px rgba(129, 140, 248, 0.28);
-  filter: brightness(1.08);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #fde047;
 }
 
 .arcade-badge {
   position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
+  top: 0.55rem;
+  right: 0.55rem;
   font-size: 0.65rem;
   font-weight: 800;
-  letter-spacing: 0.03em;
-  padding: 0.18rem 0.5rem;
-  border-radius: 9999px;
-  background: rgba(15, 23, 42, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #fde68a;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.45rem;
+  border-radius: 2px;
+  background: #090d1f;
+  border: 2px solid #f8fafc;
+  color: #fde047;
 }
 
 .arcade-icon-pedestal {
-  width: 4.1rem;
-  height: 4.1rem;
-  border-radius: 1rem;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.3rem;
-  margin-top: 0.4rem;
-  margin-bottom: 0.75rem;
-  background: rgba(15, 23, 42, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.35), 0 8px 18px rgba(0, 0, 0, 0.35);
+  font-size: 2rem;
+  margin-bottom: 0.65rem;
+  background: #090d1f;
+  border: 2px solid #f8fafc;
 }
 
 .arcade-name {
@@ -267,129 +256,123 @@
 .arcade-biome {
   font-size: 0.72rem;
   font-weight: 700;
-  color: #93c5fd;
+  color: #fde047;
   margin-bottom: 0.45rem;
 }
 
 .arcade-desc {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
+  color: #e2e8f0;
   line-height: 1.45;
-  color: #cbd5e1;
   margin-bottom: 0.85rem;
-  flex: 1;
+  flex-grow: 1;
 }
 
 .arcade-tag {
   font-size: 0.7rem;
-  font-weight: 700;
-  padding: 0.28rem 0.6rem;
-  border-radius: 0.5rem;
-  background: rgba(15, 23, 42, 0.75);
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  color: #e2e8f0;
+  font-weight: 800;
+  background: #090d1f;
+  border: 2px solid #94a3b8;
+  color: #fde047;
+  padding: 0.25rem 0.65rem;
+  border-radius: 2px;
 }
 
-/* Game Stage Viewport */
+/* Full-Viewport Pixelated Stage Canvas */
 .arcade-viewport-container {
   position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #090c16;
-  padding: 0.65rem;
+  background: #050814;
+  padding: 0;
+  overflow: hidden;
 }
 
 .arcade-canvas {
   width: 100%;
-  max-width: 800px;
-  height: auto;
-  max-height: calc(92vh - 96px);
-  aspect-ratio: 800 / 560;
-  border-radius: 0.85rem;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
   display: block;
 }
 
-/* Victory Overlay inside Stage */
+/* 8-bit RPG Victory Overlay inside Stage */
 .arcade-victory-overlay {
   position: absolute;
-  inset: 0.65rem;
-  border-radius: 0.85rem;
-  background: rgba(8, 12, 26, 0.88);
+  inset: 0;
+  background: rgba(7, 11, 24, 0.88);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
   padding: 1.5rem;
-  animation: arcadeFadeIn 0.25s ease-out;
-  z-index: 10;
+  text-align: center;
+  z-index: 20;
 }
 
 .arcade-victory-card {
-  background: linear-gradient(180deg, #1e2547 0%, #12172e 100%);
-  border: 2px solid #fbbf24;
-  border-bottom-width: 5px;
-  border-radius: 1.25rem;
-  padding: 1.75rem 2.25rem;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 30px rgba(251, 191, 36, 0.25);
+  background: #10205c;
+  border: 4px solid #f8fafc;
+  box-shadow: 0 0 0 4px #090d1f, 8px 8px 0 rgba(0, 0, 0, 0.7);
+  border-radius: 2px;
+  padding: 1.5rem 2rem;
   max-width: 420px;
   width: 100%;
 }
 
 .arcade-victory-title {
-  font-size: 1.55rem;
+  font-size: 1.4rem;
   font-weight: 800;
-  color: #fbbf24;
+  color: #fde047;
   margin-bottom: 0.35rem;
 }
 
 .arcade-victory-sub {
-  font-size: 0.9rem;
-  color: #cbd5e1;
-  margin-bottom: 1.25rem;
+  font-size: 0.86rem;
+  color: #e2e8f0;
+  margin-bottom: 1.15rem;
 }
 
 .arcade-victory-actions {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.7rem;
   justify-content: center;
   flex-wrap: wrap;
 }
 
 .arcade-btn-primary {
-  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  background: #16a34a;
   color: #ffffff;
-  border: 1px solid #34d399;
-  border-bottom-width: 3px;
-  border-radius: 0.75rem;
-  padding: 0.6rem 1.25rem;
-  font-size: 0.92rem;
+  border: 3px solid #f8fafc;
+  padding: 0.55rem 1.15rem;
+  border-radius: 2px;
   font-weight: 800;
+  font-size: 0.86rem;
   cursor: pointer;
-  transition: transform 0.15s ease, filter 0.15s ease;
 }
 
 .arcade-btn-primary:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.1);
+  background: #22c55e;
+  border-color: #fde047;
 }
 
 .arcade-btn-secondary {
-  background: #242b4a;
-  color: #e2e8f0;
-  border: 1px solid #475569;
-  border-bottom-width: 3px;
-  border-radius: 0.75rem;
-  padding: 0.6rem 1.1rem;
-  font-size: 0.88rem;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 3px solid #94a3b8;
+  padding: 0.55rem 1rem;
+  border-radius: 2px;
   font-weight: 700;
+  font-size: 0.84rem;
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease;
 }
 
 .arcade-btn-secondary:hover {
-  background: #334173;
-  transform: translateY(-2px);
+  background: #334155;
+  border-color: #f8fafc;
 }
