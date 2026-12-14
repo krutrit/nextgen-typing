@@ -611,14 +611,15 @@ test('ArcadeBridge & index.html: wires all 5 16-bit Side-View Puzzle modules cle
     'src/arcade/puzzle_counterweight.js',
     'src/arcade/puzzle_prism.js',
     'src/arcade/puzzle_codebot.js',
-    'src/arcade/puzzle_switchyard.js'
+    'src/arcade/puzzle_switchyard.js',
+    'src/arcade/puzzle_splash_bros.js'
   ];
   for (const s of expectedScripts) {
     assert.ok(indexHtml.includes(s), `index.html must include ${s}`);
   }
 
   assert.ok(bridgeSrc.includes('โหมดแอ็กชัน-ผจญภัย 16-Bit (4 เกม)'), 'Lobby must show Action-Adventure section');
-  assert.ok(bridgeSrc.includes('โหมดฝึกคิดวิเคราะห์ Puzzle 16-Bit (5 เกม)'), 'Lobby must show Puzzle section');
+  assert.ok(bridgeSrc.includes('โหมดฝึกคิดวิเคราะห์ Puzzle 16-Bit (6 เกม)'), 'Lobby must show Puzzle section');
   assert.ok(bridgeSrc.includes("game.mode === 'puzzle_16bit'"), 'bridge.js must handle puzzle_16bit mode');
 
   // Verify runtime launch of a mock puzzle_16bit module keeps cursor visible and calls render
@@ -998,6 +999,7 @@ test('Browser global scope: all index.html arcade scripts load without SyntaxErr
   assert.ok(sandbox.ArcadePuzzlePrism, 'window.ArcadePuzzlePrism must be defined');
   assert.ok(sandbox.ArcadePuzzleCodeBot, 'window.ArcadePuzzleCodeBot must be defined');
   assert.ok(sandbox.ArcadePuzzleSwitchyard, 'window.ArcadePuzzleSwitchyard must be defined');
+  assert.ok(sandbox.ArcadePuzzleSplashBros, 'window.ArcadePuzzleSplashBros must be defined');
   assert.ok(sandbox.ArcadeView, 'window.ArcadeView must be defined');
   assert.ok(sandbox.ArcadeBridge, 'window.ArcadeBridge must be defined');
 
@@ -1013,7 +1015,8 @@ test('Browser global scope: all index.html arcade scripts load without SyntaxErr
     { key: 'counterweight_bridge', check: (s) => { assert.equal(s.game.mode, 'puzzle_16bit'); assert.equal(s.activePuzzleMod, sandbox.ArcadePuzzleCounterweight); } },
     { key: 'prism_cavern', check: (s) => { assert.equal(s.game.mode, 'puzzle_16bit'); assert.equal(s.activePuzzleMod, sandbox.ArcadePuzzlePrism); } },
     { key: 'codebot_steps', check: (s) => { assert.equal(s.game.mode, 'puzzle_16bit'); assert.equal(s.activePuzzleMod, sandbox.ArcadePuzzleCodeBot); } },
-    { key: 'pixel_switchyard', check: (s) => { assert.equal(s.game.mode, 'puzzle_16bit'); assert.equal(s.activePuzzleMod, sandbox.ArcadePuzzleSwitchyard); } }
+    { key: 'pixel_switchyard', check: (s) => { assert.equal(s.game.mode, 'puzzle_16bit'); assert.equal(s.activePuzzleMod, sandbox.ArcadePuzzleSwitchyard); } },
+    { key: 'splash_bros', check: (s) => { assert.equal(s.game.mode, 'puzzle_16bit'); assert.equal(s.activePuzzleMod, sandbox.ArcadePuzzleSplashBros); } }
   ];
 
   const launchedKeys = new Set();
@@ -1027,5 +1030,5 @@ test('Browser global scope: all index.html arcade scripts load without SyntaxErr
     Bridge.dispose();
   }
 
-  assert.equal(launchedKeys.size, 9, 'All 9 distinct games must launch cleanly');
+  assert.equal(launchedKeys.size, 10, 'All 10 distinct games must launch cleanly');
 });

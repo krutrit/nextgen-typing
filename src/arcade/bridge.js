@@ -150,6 +150,14 @@ const GAME_META = {
     icon: '🚂',
     theme: 'switchyard',
     controls: '🖱️ คลิกสับรางรถไฟ | ⌨️ พิมพ์เปลี่ยนไฟสัญญาณ | Space ปล่อยรถไฟ'
+  },
+  splash_bros: {
+    title: 'ปืนฉีดน้ำตีลังกา',
+    subtitle: '16-Bit Physics Puzzle • กดค้างหมุนเล็ง-ปล่อยยิงดีดตัว',
+    biome: 'หาดทราย & แพลอยน้ำ (Splash Flip Bros)',
+    icon: '💦',
+    theme: 'splash',
+    controls: '🖱️/Space กดค้างหมุนเล็ง → ปล่อยยิงดีดตัว | 🖱️ขวา เริ่มด่านใหม่ | ⌨️ พิมพ์อักษรทำลายโล่/เติมน้ำ'
   }
 };
 
@@ -158,7 +166,8 @@ const PUZZLE_MODULES = {
   counterweight_bridge: () => (typeof ArcadePuzzleCounterweight !== 'undefined' ? ArcadePuzzleCounterweight : (typeof window !== 'undefined' ? window.ArcadePuzzleCounterweight : null)),
   prism_cavern: () => (typeof ArcadePuzzlePrism !== 'undefined' ? ArcadePuzzlePrism : (typeof window !== 'undefined' ? window.ArcadePuzzlePrism : null)),
   codebot_steps: () => (typeof ArcadePuzzleCodeBot !== 'undefined' ? ArcadePuzzleCodeBot : (typeof window !== 'undefined' ? window.ArcadePuzzleCodeBot : null)),
-  pixel_switchyard: () => (typeof ArcadePuzzleSwitchyard !== 'undefined' ? ArcadePuzzleSwitchyard : (typeof window !== 'undefined' ? window.ArcadePuzzleSwitchyard : null))
+  pixel_switchyard: () => (typeof ArcadePuzzleSwitchyard !== 'undefined' ? ArcadePuzzleSwitchyard : (typeof window !== 'undefined' ? window.ArcadePuzzleSwitchyard : null)),
+  splash_bros: () => (typeof ArcadePuzzleSplashBros !== 'undefined' ? ArcadePuzzleSplashBros : (typeof window !== 'undefined' ? window.ArcadePuzzleSplashBros : null))
 };
 
 function clientToVirtual(rect, clientX, clientY, vw = 640, vh = 360) {
@@ -331,7 +340,7 @@ const ArcadeBridge = {
           </div>
 
           <div class="arcade-section-title arcade-section-title--puzzle">
-            <span>🧩 โหมดฝึกคิดวิเคราะห์ Puzzle 16-Bit (5 เกม)</span>
+            <span>🧩 โหมดฝึกคิดวิเคราะห์ Puzzle 16-Bit (6 เกม)</span>
           </div>
           <div class="arcade-grid arcade-grid--puzzle">
             <!-- Puzzle 1: Steam Pipe Factory -->
@@ -396,6 +405,19 @@ const ArcadeBridge = {
               <div class="arcade-skill-badges">
                 <span class="arcade-tag">🖱️ สับรางรถไฟ</span>
                 <span class="arcade-tag">⌨️ พิมพ์สัญญาณไฟ</span>
+              </div>
+            </div>
+
+            <!-- Puzzle 6: Splash Flip Bros -->
+            <div class="arcade-card arcade-card--splash" data-game="splash_bros">
+              <span class="arcade-badge">16-BIT PHYSICS</span>
+              <div class="arcade-icon-pedestal">💦</div>
+              <div class="arcade-name">ปืนฉีดน้ำตีลังกา</div>
+              <div class="arcade-biome">ฟิสิกส์แรงถีบ & ถังน้ำระเบิด</div>
+              <div class="arcade-desc">กดค้างคลิกซ้าย/Space เพื่อหมุนเล็ง ปล่อยยิงดีดตัวข้ามแพ ยิงถังน้ำและพิมพ์อักษรทำลายโล่!</div>
+              <div class="arcade-skill-badges">
+                <span class="arcade-tag">🖱️/Space กดค้าง-ปล่อย</span>
+                <span class="arcade-tag">⌨️ พิมพ์เติมน้ำ/โล่</span>
               </div>
             </div>
           </div>
@@ -878,6 +900,12 @@ const ArcadeBridge = {
         if (typeof e.preventDefault === 'function') e.preventDefault();
         if (typeof e.stopPropagation === 'function') e.stopPropagation();
       }, { signal });
+
+      window.addEventListener('mouseup', (e) => {
+        if (e.button === 0 && typeof game.handlePressRelease === 'function') {
+          game.handlePressRelease();
+        }
+      }, { signal });
     }
 
     window.addEventListener('keyup', (e) => {
@@ -885,7 +913,17 @@ const ArcadeBridge = {
       else if (e.code === 'ArrowRight') keysHeld.right = false;
       else if (e.code === 'ArrowUp') { keysHeld.up = false; keysHeld.jump = false; }
       else if (e.code === 'ArrowDown') keysHeld.down = false;
-      else if (e.code === 'Space') { keysHeld.jump = false; keysHeld.fire = false; }
+      else if (e.code === 'Space') {
+        keysHeld.jump = false;
+        keysHeld.fire = false;
+        if (game.mode === 'puzzle_16bit' && typeof game.handlePressRelease === 'function') {
+          game.handlePressRelease();
+        }
+      } else if (e.code === 'Enter') {
+        if (game.mode === 'puzzle_16bit' && typeof game.handlePressRelease === 'function') {
+          game.handlePressRelease();
+        }
+      }
     }, { signal, capture: true });
 
     window.addEventListener('keydown', (e) => {
