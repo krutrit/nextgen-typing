@@ -2112,10 +2112,10 @@ class ArcadeView {
       }
 
       // 16x16 Pixel Starfighter Ship (ship_hero) with flickering thruster flame
+      const hx = Math.round(h.x - camX + (h.w || 28) / 2);
+      const hy = Math.round(h.y + (h.h || 24) / 2);
       const blinkHide = h.invulnTimer > 0 && Math.floor(this.time / 4) % 2 === 0;
       if (!blinkHide) {
-        const hx = Math.round(h.x - camX + (h.w || 28) / 2);
-        const hy = Math.round(h.y + (h.h || 24) / 2);
         const flameLen = Math.floor(this.time / 3) % 2 === 0 ? 12 : 18;
         // Flickering thruster flame behind ship
         ctx.fillStyle = '#f97316';
@@ -2126,6 +2126,52 @@ class ArcadeView {
         ctx.fillRect(hx - 18, hy - 2, 5, 4);
 
         this.drawPixelSprite('ship_hero', 'crystal', hx, hy, 32, 32);
+      }
+
+      // 16-bit Cyan/Blue Energy Shield Barrier when h.shieldTimer > 0 (zero createRadialGradient)
+      if (h.shieldTimer > 0) {
+        const shieldPulse = Math.floor(this.time / 4) % 2 === 0;
+        const shieldFlicker = h.shieldTimer < 25 && Math.floor(this.time / 3) % 2 === 0;
+        if (!shieldFlicker) {
+          const rad = shieldPulse ? 23 : 21;
+          ctx.save();
+          ctx.fillStyle = shieldPulse ? 'rgba(56, 189, 248, 0.24)' : 'rgba(14, 165, 233, 0.16)';
+          ctx.beginPath();
+          ctx.arc(hx, hy, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(hx, hy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(hx - rad + 4, hy - rad + 4, (rad - 4) * 2, (rad - 4) * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(hx - rad - 1, hy - 2, 3, 4);
+          ctx.fillRect(hx + rad - 2, hy - 2, 3, 4);
+          ctx.fillRect(hx - 2, hy - rad - 1, 4, 3);
+          ctx.fillRect(hx - 2, hy + rad - 2, 4, 3);
+          ctx.restore();
+        }
+      }
+
+      // Crisp small 16-bit pixel aim reticle when pointer is in bounds
+      if (game.pointer && game.pointer.inBounds) {
+        const rx = Math.round(game.pointer.x);
+        const ry = Math.round(game.pointer.y);
+        ctx.fillStyle = '#080818';
+        ctx.fillRect(rx - 8, ry - 2, 6, 4);
+        ctx.fillRect(rx + 2, ry - 2, 6, 4);
+        ctx.fillRect(rx - 2, ry - 8, 4, 6);
+        ctx.fillRect(rx - 2, ry + 2, 4, 6);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(rx - 7, ry - 1, 4, 2);
+        ctx.fillRect(rx + 3, ry - 1, 4, 2);
+        ctx.fillRect(rx - 1, ry - 7, 2, 4);
+        ctx.fillRect(rx - 1, ry + 3, 2, 4);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(rx - 1, ry - 1, 2, 2);
       }
 
     } else if (submode === 'minecart_runner') {
@@ -2487,6 +2533,51 @@ class ArcadeView {
       ctx.fillText(`${heartsStr}  ⭐ ${game.score || 0}`, 18, 24);
     }
 
+    // Compact SHIELD bar/badge in top-left HUD for shmup_shooter
+    if (submode === 'shmup_shooter') {
+      const shieldTimer = h.shieldTimer || 0;
+      const shieldCooldown = h.shieldCooldown || 0;
+      const shieldMaxDur = Math.max(1, h.shieldMaxDuration || 120);
+      const shieldMaxCd = Math.max(1, h.shieldMaxCooldown || 180);
+      const badgeX = 8;
+      const badgeY = 42;
+      const badgeW = 166;
+      const badgeH = 24;
+
+      if (shieldTimer > 0) {
+        this.drawRpgBox(badgeX, badgeY, badgeW, badgeH, 'rgba(14, 116, 144, 0.92)', '#38bdf8');
+        ctx.fillStyle = '#e0f2fe';
+        ctx.font = 'bold 11px "Sarabun", "Noto Sans Thai", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🛡️ เกราะทำงาน!', badgeX + 10, badgeY + 12);
+        const remRatio = Math.max(0, Math.min(1, shieldTimer / shieldMaxDur));
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(badgeX + 104, badgeY + 9, 50, 6);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillRect(badgeX + 104, badgeY + 9, Math.round(50 * remRatio), 6);
+      } else if (shieldCooldown <= 0) {
+        this.drawRpgBox(badgeX, badgeY, badgeW, badgeH, 'rgba(15, 27, 76, 0.9)', '#34d399');
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = 'bold 11px "Sarabun", "Noto Sans Thai", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🛡️ พร้อม (คลิกขวา)', badgeX + 10, badgeY + 12);
+      } else {
+        this.drawRpgBox(badgeX, badgeY, badgeW, badgeH, 'rgba(15, 27, 76, 0.9)', '#64748b');
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 11px "Sarabun", "Noto Sans Thai", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🛡️ ชาร์จเกราะ', badgeX + 10, badgeY + 12);
+        const cdRatio = Math.max(0, Math.min(1, 1 - shieldCooldown / shieldMaxCd));
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(badgeX + 92, badgeY + 9, 62, 6);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(badgeX + 92, badgeY + 9, Math.round(62 * cdRatio), 6);
+      }
+    }
+
     // Mini progress bar top-right
     let prog = Math.max(0, Math.min(1, (h.x || 0) / Math.max(1, goalX)));
     if (submode === 'shmup_shooter' && game.targetDefeats) {
@@ -2510,7 +2601,7 @@ class ArcadeView {
       ctx.fillText('💔 หัวใจหมดแล้ว! กด [Spacebar] เพื่อเริ่มด่านนี้ใหม่อีกครั้ง', this.logicalW / 2, hudY + hudH / 2 + 1);
     } else if (submode === 'shmup_shooter') {
       ctx.fillStyle = '#fef08a';
-      ctx.fillText('⬆️⬇️⬅️➡️ บินหลบ | Space ยิงเลเซอร์ | ⌨️ พิมพ์อักษรยิงมิสไซล์', this.logicalW / 2, hudY + hudH / 2 + 1);
+      ctx.fillText('🖱️ ขยับเมาส์บิน | คลิกซ้าย ยิงเลเซอร์ | คลิกขวา เปิดเกราะ 🛡️ | ⌨️ พิมพ์ยิงมิสไซล์', this.logicalW / 2, hudY + hudH / 2 + 1);
     } else if (submode === 'minecart_runner') {
       ctx.fillStyle = '#fef08a';
       ctx.fillText('Space/⬆️ กระโดดข้ามเหว | ⬇️ ก้มหลบหินงอก | ⌨️ พิมพ์อักษรพังประตู', this.logicalW / 2, hudY + hudH / 2 + 1);

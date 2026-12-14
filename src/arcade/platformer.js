@@ -382,6 +382,7 @@ function createGame(gameKey = 'rune_coder', options = {}) {
     stalactites: [],
     lasers: [],
     projectiles: [],
+    pointer: { x: 140, y: 180, inBounds: false },
     goal: { x: 1400, y: GROUND_Y - 56, w: 32, h: 56 },
     hero: {
       x: 64,
@@ -398,7 +399,11 @@ function createGame(gameKey = 'rune_coder', options = {}) {
       safeY: GROUND_Y - 28,
       inCart: false,
       ducking: false,
-      fireCooldown: 0
+      fireCooldown: 0,
+      shieldTimer: 0,
+      shieldMaxDuration: 120,
+      shieldCooldown: 0,
+      shieldMaxCooldown: 180
     },
 
     // Compatibility aliases so callers using camX/cameraX, enemies/targets, goalX/goal.x stay 100% in sync
@@ -457,7 +462,11 @@ function createGame(gameKey = 'rune_coder', options = {}) {
           safeY: 166,
           inCart: false,
           ducking: false,
-          fireCooldown: 0
+          fireCooldown: 0,
+          shieldTimer: 0,
+          shieldMaxDuration: 120,
+          shieldCooldown: 0,
+          shieldMaxCooldown: 180
         };
       } else if (this.submode === 'minecart_runner') {
         const baseSpeed = 3.2 + this.stage * 0.25;
@@ -512,6 +521,56 @@ function createGame(gameKey = 'rune_coder', options = {}) {
       this.stage = Math.max(1, this.stage);
       this.lessonChars = [...this.lessonChars].sort(() => Math.random() - 0.5);
       this.buildStage();
+    },
+
+    setPointer(vx, vy, inBounds = true) {
+      if (typeof vx === 'number' && Number.isFinite(vx)) {
+        this.pointer.x = clamp(vx, 0, VIEW_W);
+      }
+      if (typeof vy === 'number' && Number.isFinite(vy)) {
+        this.pointer.y = clamp(vy, 0, VIEW_H);
+      }
+      this.pointer.inBounds = !!inBounds;
+    },
+
+    handleMouseAction(button, vx, vy, opts = {}) {
+      if (typeof vx === 'number' && typeof vy === 'number') {
+        this.setPointer(vx, vy, true);
+      }
+      const isRight = (button === 2) || (button === 0 && !!opts.shiftKey);
+      if (this.status !== 'playing' || this.submode !== 'shmup_shooter') {
+        return isRight
+          ? { action: 'shield', activated: false }
+          : { action: 'fire', fired: false };
+      }
+
+      if (!isRight && button === 0) {
+        if (this.hero.fireCooldown <= 0) {
+          this.lasers.push({
+            x: this.hero.x + this.hero.w,
+            y: this.hero.y + this.hero.h / 2 - 2,
+            vx: 11,
+            w: 16,
+            h: 4,
+            alive: true,
+            color: '#38bdf8'
+          });
+          this.hero.fireCooldown = 8;
+          return { action: 'fire', fired: true };
+        }
+        return { action: 'fire', fired: false };
+      }
+
+      if (isRight) {
+        if (this.hero.shieldTimer <= 0 && this.hero.shieldCooldown <= 0) {
+          this.hero.shieldTimer = this.hero.shieldMaxDuration;
+          this.hero.shieldCooldown = this.hero.shieldMaxCooldown;
+          return { action: 'shield', activated: true };
+        }
+        return { action: 'shield', activated: false };
+      }
+
+      return { action: 'none' };
     },
 
     damageHero(respawnToSafe = true) {
@@ -764,24 +823,49 @@ function createGame(gameKey = 'rune_coder', options = {}) {
       this.cameraX = Math.min(Math.max(0, this.worldWidth - VIEW_W), this.cameraX + scrollSpeed);
       const camDelta = this.cameraX - prevCamX;
 
-      // Free 4-way flight (ZERO ground gravity!)
-      const moveSpeed = 3.8;
-      if (input.right && !input.left) h.vx = moveSpeed;
-      else if (input.left && !input.right) h.vx = -moveSpeed;
-      else h.vx *= Math.pow(0.7, step);
+      // Decrement Energy Shield duration & cooldown
+      if (h.shieldTimer > 0) h.shieldTimer = Math.max(0, h.shieldTimer - step);
+      if (h.shieldCooldown > 0) h.shieldCooldown = Math.max(0, h.shieldCooldown - step);
 
-      if (input.down && !input.up) h.vy = moveSpeed;
-      else if (input.up && !input.down) h.vy = -moveSpeed;
-      else h.vy *= Math.pow(0.7, step);
+      // Free 4-way flight (ZERO ground gravity!) — Mouse Steering + Arrow Keys fallback/override
+      const moveSpeed = 3.8;
+      const hasKeyX = !!(input.left || input.right);
+      const hasKeyY = !!(input.up || input.down);
+      const pointerActive = !!(this.pointer && this.pointer.inBounds);
+      const lerpFactor = Math.min(1, 0.28 * step);
 
       h.facing = 1;
       h.onGround = false;
 
-      // Advance hero with camera and clamp to viewport
-      const minHeroX = this.cameraX + 40;
+      const minHeroX = this.cameraX + 32;
       const maxHeroX = Math.min(this.worldWidth - h.w - 4, this.cameraX + 560);
-      h.x = clamp(h.x + camDelta + h.vx * step, minHeroX, maxHeroX);
-      h.y = clamp(h.y + h.vy * step, 36, 304);
+
+      if (hasKeyX) {
+        if (input.right && !input.left) h.vx = moveSpeed;
+        else if (input.left && !input.right) h.vx = -moveSpeed;
+        h.x = clamp(h.x + camDelta + h.vx * step, minHeroX, maxHeroX);
+      } else if (pointerActive) {
+        const targetX = clamp(this.cameraX + clamp(this.pointer.x, 32, 560), minHeroX, maxHeroX);
+        const baseX = h.x + camDelta;
+        h.x = clamp(baseX + (targetX - baseX) * lerpFactor, minHeroX, maxHeroX);
+        h.vx = 0;
+      } else {
+        h.vx *= Math.pow(0.7, step);
+        h.x = clamp(h.x + camDelta + h.vx * step, minHeroX, maxHeroX);
+      }
+
+      if (hasKeyY) {
+        if (input.down && !input.up) h.vy = moveSpeed;
+        else if (input.up && !input.down) h.vy = -moveSpeed;
+        h.y = clamp(h.y + h.vy * step, 36, 304);
+      } else if (pointerActive) {
+        const targetY = clamp(this.pointer.y, 36, 304);
+        h.y = clamp(h.y + (targetY - h.y) * lerpFactor, 36, 304);
+        h.vy = 0;
+      } else {
+        h.vy *= Math.pow(0.7, step);
+        h.y = clamp(h.y + h.vy * step, 36, 304);
+      }
 
       // Rapid Cyan Laser Firing (Spacebar / fire)
       if (h.fireCooldown > 0) h.fireCooldown = Math.max(0, h.fireCooldown - step);
@@ -795,7 +879,7 @@ function createGame(gameKey = 'rune_coder', options = {}) {
           alive: true,
           color: '#38bdf8'
         });
-        h.fireCooldown = 10;
+        h.fireCooldown = 8;
         events.fired = true;
       }
 
@@ -845,15 +929,21 @@ function createGame(gameKey = 'rune_coder', options = {}) {
           a.y = clamp(a.y + a.vy * step, 40, 300);
           if (a.y <= 40 || a.y >= 300) a.vy = -a.vy;
         }
+        const shieldPad = h.shieldTimer > 0 ? 4 : -4;
         if (
-          h.invulnTimer <= 0 &&
-          h.x + 4 < a.x + a.w - 4 && h.x + h.w - 4 > a.x + 4 &&
-          h.y + 4 < a.y + a.h - 4 && h.y + h.h - 4 > a.y + 4
+          h.x - shieldPad < a.x + a.w - 4 && h.x + h.w + shieldPad > a.x + 4 &&
+          h.y - shieldPad < a.y + a.h - 4 && h.y + h.h + shieldPad > a.y + 4
         ) {
-          a.alive = false;
-          if (this.damageHero(false)) {
-            events.damaged = true;
-            clearNearbyHazards();
+          if (h.shieldTimer > 0) {
+            a.alive = false;
+            this.score += 15;
+            events.shieldBlock = true;
+          } else if (h.invulnTimer <= 0) {
+            a.alive = false;
+            if (this.damageHero(false)) {
+              events.damaged = true;
+              clearNearbyHazards();
+            }
           }
         }
       }
@@ -870,15 +960,21 @@ function createGame(gameKey = 'rune_coder', options = {}) {
           t.x = this.cameraX + VIEW_W + 80;
         }
 
+        const shieldPad = h.shieldTimer > 0 ? 4 : -4;
         if (
-          h.invulnTimer <= 0 &&
-          h.x + 4 < t.x + t.w - 4 && h.x + h.w - 4 > t.x + 4 &&
-          h.y + 4 < t.y + t.h - 4 && h.y + h.h - 4 > t.y + 4
+          h.x - shieldPad < t.x + t.w - 4 && h.x + h.w + shieldPad > t.x + 4 &&
+          h.y - shieldPad < t.y + t.h - 4 && h.y + h.h + shieldPad > t.y + 4
         ) {
-          t.defeated = true;
-          if (this.damageHero(false)) {
-            events.damaged = true;
-            clearNearbyHazards();
+          if (h.shieldTimer > 0) {
+            t.defeated = true;
+            this.score += 15;
+            events.shieldBlock = true;
+          } else if (h.invulnTimer <= 0) {
+            t.defeated = true;
+            if (this.damageHero(false)) {
+              events.damaged = true;
+              clearNearbyHazards();
+            }
           }
         }
       }
@@ -1030,6 +1126,7 @@ function createGame(gameKey = 'rune_coder', options = {}) {
         blockHit: false,
         fired: false,
         laserHit: false,
+        shieldBlock: false,
         damaged: false,
         won: false
       };

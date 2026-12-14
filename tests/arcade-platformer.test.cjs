@@ -259,3 +259,85 @@ test('Submode 3 (minecart_runner): dungeon_relic auto-runs, ducks safely under s
   assert.equal(gate2.defeated, true, 'Colliding with closed gate must smash it open so cart keeps rolling');
   assert.ok(game.hero.invulnTimer > 0);
 });
+
+test('Submode 2 (shmup_shooter): mouse pointer steering, Left-Click laser, Right-Click / Shift+Left-Click Energy Shield blocking asteroids', () => {
+  const ArcadePlatformer = require('../src/arcade/platformer.js');
+  const game = ArcadePlatformer.createGame('crystal_reflector', { lessonChars: ['ก', 'ด', 'า'], stage: 1 });
+
+  // Initial pointer & shield state
+  assert.deepEqual(game.pointer, { x: 140, y: 180, inBounds: false });
+  assert.equal(game.hero.shieldTimer, 0);
+  assert.equal(game.hero.shieldMaxDuration, 120);
+  assert.equal(game.hero.shieldCooldown, 0);
+  assert.equal(game.hero.shieldMaxCooldown, 180);
+
+  // 1. Mouse movement steering: setPointer(vx, vy, true) moves ship smoothly toward mouse coords
+  game.setPointer(320, 80, true);
+  assert.equal(game.pointer.inBounds, true);
+  assert.equal(game.pointer.x, 320);
+  assert.equal(game.pointer.y, 80);
+
+  const startX = game.hero.x;
+  const startY = game.hero.y;
+  for (let i = 0; i < 15; i++) game.update({}, 1);
+  assert.ok(game.hero.x > startX + 100, 'Ship X must smoothly steer toward pointer.x');
+  assert.ok(game.hero.y < startY - 50, 'Ship Y must smoothly steer toward pointer.y');
+  assert.ok(Math.abs(game.hero.y - 80) < 5, 'Ship Y should converge close to target pointer.y=80');
+
+  // 2. Left-Click fires plasma laser immediately (and respects short fireCooldown)
+  game.hero.fireCooldown = 0;
+  const lasersBefore = game.lasers.length;
+  const fireRes = game.handleMouseAction(0, 300, 120);
+  assert.deepEqual(fireRes, { action: 'fire', fired: true });
+  assert.equal(game.lasers.length, lasersBefore + 1, 'Left-Click must spawn a laser');
+  assert.ok(game.hero.fireCooldown > 0, 'Left-Click must set short fireCooldown');
+
+  const cooldownFireRes = game.handleMouseAction(0, 300, 120);
+  assert.deepEqual(cooldownFireRes, { action: 'fire', fired: false }, 'Must respect fireCooldown');
+
+  // 3. Right-Click activates Energy Shield and blocks asteroid with zero heart loss + 15 score
+  const shieldRes = game.handleMouseAction(2, 300, 120);
+  assert.deepEqual(shieldRes, { action: 'shield', activated: true });
+  assert.equal(game.hero.shieldTimer, 120);
+  assert.equal(game.hero.shieldCooldown, 180);
+
+  // Cannot re-activate while on cooldown
+  const shieldAgain = game.handleMouseAction(2, 300, 120);
+  assert.deepEqual(shieldAgain, { action: 'shield', activated: false });
+
+  // Place an asteroid directly on the ship
+  const ast = game.asteroids[0];
+  ast.alive = true;
+  ast.x = game.hero.x;
+  ast.y = game.hero.y;
+  const heartsBefore = game.hearts;
+  const scoreBefore = game.score;
+
+  const blockEv = game.update({}, 1);
+  assert.equal(ast.alive, false, 'Energy Shield must destroy colliding asteroid');
+  assert.equal(game.hearts, heartsBefore, 'Energy Shield must prevent heart loss');
+  assert.equal(blockEv.damaged, false, 'Energy Shield block must not trigger damaged event');
+  assert.equal(blockEv.shieldBlock, true, 'Energy Shield block must emit shieldBlock event');
+  assert.ok(game.score >= scoreBefore + 15, 'Energy Shield block must award +15 score');
+  assert.equal(game.hero.shieldTimer, 119, 'shieldTimer must decrement during update');
+  assert.equal(game.hero.shieldCooldown, 179, 'shieldCooldown must decrement during update');
+
+  // 4. Shift+Left-Click also activates Energy Shield once cooldown expires
+  game.hero.shieldTimer = 0;
+  game.hero.shieldCooldown = 0;
+  const shiftShieldRes = game.handleMouseAction(0, 260, 150, { shiftKey: true });
+  assert.deepEqual(shiftShieldRes, { action: 'shield', activated: true });
+  assert.equal(game.hero.shieldTimer, 120);
+  assert.equal(game.hero.shieldCooldown, 180);
+
+  // Incoming asteroid blocked under Shift+Left-Click shield too
+  const ast2 = game.asteroids[1];
+  ast2.alive = true;
+  ast2.x = game.hero.x;
+  ast2.y = game.hero.y;
+  const heartsBefore2 = game.hearts;
+  const blockEv2 = game.update({}, 1);
+  assert.equal(ast2.alive, false, 'Shift+Left-Click shield must destroy colliding asteroid');
+  assert.equal(game.hearts, heartsBefore2, 'Shift+Left-Click shield must prevent heart loss');
+  assert.equal(blockEv2.damaged, false);
+});

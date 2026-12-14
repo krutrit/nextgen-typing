@@ -87,8 +87,9 @@ const GAME_META = {
   crystal_reflector: {
     icon: '🚀',
     name: 'ยานพิฆาตคริสตัล',
-    biome: '16-Bit Space Shooter (สไตล์ Gradius) • บิน 4 ทิศ-ยิงเลเซอร์-มิสไซล์อักษร',
-    controls: '⬆️⬇️⬅️➡️ บินหลบ | Space ยิงเลเซอร์ | ⌨️ พิมพ์อักษรยิงมิสไซล์'
+    subtitle: '16-Bit Space Shooter • เมาส์บังคับยาน + คลิกซ้ายยิง + คลิกขวาเปิดเกราะ',
+    biome: '16-Bit Space Shooter • เมาส์บังคับยาน + คลิกซ้ายยิง + คลิกขวาเปิดเกราะ',
+    controls: '🖱️ ขยับเมาส์บิน | คลิกซ้าย ยิงเลเซอร์ | คลิกขวา เปิดเกราะ 🛡️ | ⌨️ พิมพ์ยิงมิสไซล์'
   },
   dungeon_relic: {
     icon: '⛏️',
@@ -196,9 +197,13 @@ const ArcadeBridge = {
             <span class="arcade-badge">16-BIT SPACE SHOOTER</span>
             <div class="arcade-icon-pedestal">🚀</div>
             <div class="arcade-name">ยานพิฆาตคริสตัล</div>
-            <div class="arcade-biome">16-Bit Space Shooter (สไตล์ Gradius)</div>
-            <div class="arcade-desc">บิน 4 ทิศหลบอุกกาบาต กด Space ยิงเลเซอร์ และพิมพ์อักษรปล่อยมิสไซล์ถล่มยานคริสตัล!</div>
-            <div class="arcade-tag">⬆⬇⬅➡ + Space ยิง + พิมพ์อักษร</div>
+            <div class="arcade-biome">16-Bit Space Shooter • เมาส์บังคับยาน + คลิกซ้ายยิง + คลิกขวาเปิดเกราะ</div>
+            <div class="arcade-desc">ขยับเมาส์บังคับยานหลบอุกกาบาต คลิกซ้ายยิงเลเซอร์ คลิกขวาเปิดเกราะพลังงาน และพิมพ์อักษรปล่อยมิสไซล์!</div>
+            <div class="arcade-skill-badges">
+              <span class="arcade-tag">🖱️ ขยับเมาส์</span>
+              <span class="arcade-tag">🖱️ คลิกซ้าย/ขวา</span>
+              <span class="arcade-tag">⌨️ คีย์บอร์ด</span>
+            </div>
           </div>
 
           <!-- Game 3: Minecart Rush (Donkey Kong) -->
@@ -356,7 +361,7 @@ const ArcadeBridge = {
 
     const syncAimCursor = () => {
       if (!canvas || !canvas.classList) return;
-      if (game.mode === 'mouse_arcade' && game.status === 'playing') {
+      if ((game.mode === 'mouse_arcade' || game.submode === 'shmup_shooter') && game.status === 'playing') {
         canvas.classList.add('arcade-canvas--aim');
       } else {
         canvas.classList.remove('arcade-canvas--aim');
@@ -580,6 +585,56 @@ const ArcadeBridge = {
         if (typeof game.setAim === 'function') game.setAim(pos.x, pos.y, pos.inBounds);
         if (typeof game.handleMouseAction === 'function') {
           game.handleMouseAction(e.button, pos.x, pos.y, { shiftKey: Boolean(e.shiftKey) });
+        }
+      }, { signal });
+
+      canvas.addEventListener('contextmenu', (e) => {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+      }, { signal });
+    }
+
+    if ((game.submode === 'shmup_shooter' || gameKey === 'crystal_reflector') && canvas && typeof canvas.addEventListener === 'function') {
+      const getShmupVirtualPos = (e) => {
+        const rect = typeof canvas.getBoundingClientRect === 'function'
+          ? canvas.getBoundingClientRect()
+          : { left: 0, top: 0, width: 640, height: 360 };
+        return ArcadeBridge.clientToVirtual(rect, e.clientX, e.clientY, 640, 360);
+      };
+
+      canvas.addEventListener('mousemove', (e) => {
+        const pos = getShmupVirtualPos(e);
+        if (typeof game.setPointer === 'function') game.setPointer(pos.x, pos.y, pos.inBounds);
+      }, { signal });
+
+      canvas.addEventListener('mouseleave', () => {
+        if (typeof game.setPointer === 'function') {
+          const px = game.pointer ? game.pointer.x : 140;
+          const py = game.pointer ? game.pointer.y : 180;
+          game.setPointer(px, py, false);
+        }
+      }, { signal });
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (e.button === 1) return;
+        if (e.button !== 0 && e.button !== 2) return;
+        if (game.status !== 'playing') return;
+        const pos = getShmupVirtualPos(e);
+        if (typeof game.setPointer === 'function') game.setPointer(pos.x, pos.y, pos.inBounds);
+        if (typeof game.handleMouseAction === 'function') {
+          const res = game.handleMouseAction(e.button, pos.x, pos.y, { shiftKey: Boolean(e.shiftKey) });
+          if (res && res.action === 'fire' && res.fired) {
+            ArcadeSFX.fire();
+          } else if (res && res.action === 'shield' && res.activated) {
+            ArcadeSFX.frost();
+            if (typeof view.spawnRing === 'function') {
+              const camX = game.camX !== undefined ? game.camX : (game.cameraX || 0);
+              const hx = game.hero ? Math.round(game.hero.x - camX + (game.hero.w || 28) / 2) : pos.x;
+              const hy = game.hero ? Math.round(game.hero.y + (game.hero.h || 24) / 2) : pos.y;
+              view.spawnRing(hx, hy, '#38bdf8', 38);
+            }
+          }
         }
       }, { signal });
 
@@ -850,8 +905,10 @@ const ArcadeBridge = {
         }
       } else if (game.mode === 'platformer') {
         const ev = game.update(keysHeld, dt) || {};
+        syncAimCursor();
         if (ev.jumped) ArcadeSFX.step();
         if (ev.fired || ev.laser) ArcadeSFX.fire();
+        if (ev.shieldBlock) ArcadeSFX.frost();
         if (ev.blockHit || ev.bonk) ArcadeSFX.unlock();
         if (ev.bounced || ev.destroyed || ev.gateSmashed) ArcadeSFX.rotate();
         if (ev.coin) ArcadeSFX.queue();
