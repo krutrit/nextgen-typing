@@ -54,3 +54,6 @@
 | Task 47: TDD RED - Write tests for 16-bit Side-Scrolling Platformer physics, Parallax view & bridge integration | Completed | All 6 RED tests verified failing before implementation |
 | Task 48: TDD GREEN - Build src/arcade/platformer.js, add Parallax renderer in view.js, wire bridge.js & index.html | Completed | Implemented 3 Side-Scrolling games (Mario, Mega Man X, Sonic) with 3-layer Parallax, typing combat & 3-heart checkpoints |
 | Task 49: Full verification, version stamp & GitHub Pages deployment | Completed | All 118/118 tests pass; build check clean; stamped v1.61 (2026.12.14) and deployed to GitHub Pages |
+| Task 50: TDD RED/GREEN - Build Pixel Wizard's Bastion mouse+keyboard engine | Completed | Built src/arcade/mouse_quest.js and tests/arcade-mouse-game.test.cjs (10/10 pass) covering Arrows, Left/Right-Click, Shift+Left-Click, 120ms debounce, and typing runes |
+| Task 51: Build 16-bit Bastion renderer & wire bridge, lobby UI, and index.html | Completed | Added renderMouseArcade + 16x16 bastion sprites in view.js; wired clientToVirtual, canvas-only contextmenu, .arcade-canvas--aim, 2x2 lobby card, and mouse_quest.js script |
+| Task 52: Full verification & version stamp for Pixel Wizard's Bastion | Completed | All 128/128 tests pass; build-lettercraft check clean; zero backdrop-filter; dpr <= 1.25; stamped v1.62 (2026.12.14) |

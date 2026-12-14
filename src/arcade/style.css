@@ -177,11 +177,17 @@
 
 .arcade-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
   gap: 1rem;
   padding: 1.15rem 1.25rem 1.35rem;
   overflow-y: auto;
   background: #090e26;
+}
+
+@media (max-width: 640px) {
+  .arcade-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .arcade-card {
@@ -213,9 +219,22 @@
   border-color: #fbbf24;
 }
 
+.arcade-card--bastion {
+  background: #231144;
+  border-color: #f59e0b;
+  box-shadow: inset 0 0 0 2px #a855f7, 4px 4px 0 #040712;
+}
+
 .arcade-card:hover {
   transform: translate(-2px, -2px);
   box-shadow: 6px 6px 0 #fde047;
+}
+
+.arcade-skill-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
 }
 
 .arcade-badge {
@@ -299,6 +318,11 @@
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   display: block;
+}
+
+.arcade-canvas--aim {
+  cursor: none;
+  user-select: none;
 }
 
 /* 8-bit RPG Victory Overlay inside Stage */

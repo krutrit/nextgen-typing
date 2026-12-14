@@ -65,6 +65,30 @@ const PIXEL_PALETTES = {
     'p': '#f97316', // orange flame
     't': '#34d399', // emerald matched glow
     'q': '#059669'  // deep emerald
+  },
+  bastion: {
+    '.': null,
+    'k': '#0a0918', // deep midnight outline
+    'w': '#ffffff', // specular white
+    'h': '#c084fc', // bright wizard violet highlight
+    'g': '#7c3aed', // royal mage purple mid
+    'd': '#4c1d95', // deep violet shade
+    'e': '#2e1065', // shadow indigo
+    's': '#fed7aa', // warm skin highlight
+    'm': '#fdba74', // skin shade
+    'b': '#92400e', // staff wood mid
+    'u': '#5c2808', // staff wood dark
+    'l': '#fb923c', // fiery orange mid
+    'o': '#ea580c', // deep fire orange
+    'r': '#ef4444', // crimson flame / heart
+    'f': '#fca5a5', // heart pink highlight
+    'y': '#fde047', // bright gold / star / rune
+    'a': '#f59e0b', // amber gold shade
+    't': '#38bdf8', // bright frost cyan
+    'c': '#e0f2fe', // ice specular highlight
+    'q': '#0284c7', // deep frost blue
+    'i': '#1e3a8a', // dark ice armor shadow
+    'p': '#e879f9'  // arcane magenta
   }
 };
 
@@ -377,6 +401,157 @@ const PIXEL_SPRITES = {
     '..kkkkkkkkkkkk..',
     '................',
     '................'
+  ],
+  // 16-bit Pixel Wizard's Bastion: Mage Hero (2 frames)
+  wizard_hero: [
+    '......kk........',
+    '.....khhk.......',
+    '....khggdk...kyk',
+    '...khgggddk.kywk',
+    '..kggggddddk.kbk',
+    '.kddyyyyyyddkkbk',
+    '...kskwskwkskkbk',
+    '...ksmssssmskkbk',
+    '....kmmmmmmk.kbk',
+    '..kkhggggdddkkbk',
+    '.khhgdyyyygddkbk',
+    '.kgggddddddggkuk',
+    '..kkdddddddeekuk',
+    '...kddk..kddkkuk',
+    '...keek..keek.k.',
+    '...kkkk..kkkk...'
+  ],
+  wizard_hero_1: [
+    '......kk........',
+    '.....khhk.......',
+    '....khggdk...kyk',
+    '...khgggddk.kywk',
+    '..kggggddddk.kbk',
+    '.kddyyyyyyddkkbk',
+    '...kskwskwkskkbk',
+    '...ksmssssmskkbk',
+    '....kmmmmmmk.kbk',
+    '..kkhggggdddkkbk',
+    '.khhgdyyyygddkbk',
+    '.kgggddddddggkuk',
+    '..kkdddddddeekuk',
+    '..kddk....kddkuk',
+    '..keek....keekk.',
+    '..kkkk....kkkk..'
+  ],
+  // 16-bit Fire Slime (Left-Click Orange)
+  slime_fire: [
+    '.......kk.......',
+    '......kyyk......',
+    '.....klyylk.....',
+    '....kllwwllk....',
+    '...kllllllook...',
+    '..klllyllllook..',
+    '.kllllllloooork.',
+    '.kllwkwllwkwrok.',
+    '.kllwkwllwkwrok.',
+    '.klllooooooorrk.',
+    'kllloooookooorrk',
+    'klloooooooooorrk',
+    'kooooorrrrrrrork',
+    '.koorrrrrrrrrrk.',
+    '..kkrrrrrrrrkk..',
+    '....kkkkkkkk....'
+  ],
+  // 16-bit Armored Ice Golem (Right-Click Cyan)
+  golem_ice: [
+    '....kkkkkkkk....',
+    '...kcccttttqk...',
+    '..kcctttttqqqk..',
+    '.kcttwktwktqqqk.',
+    '.kcttwktwktqqqk.',
+    'kkctttttttqqqikk',
+    'kcctccctttqqqiik',
+    'kcttcwwttqqqqiik',
+    'kcttcwwttqqqqiik',
+    'kctttttttqqqqiik',
+    'kqqkttttqqqqkqqk',
+    'kiikqqqqqqqqkiik',
+    '.kk.kqqqqqqk.kk.',
+    '....kqqkkqqk....',
+    '...kqiikkiiqk...',
+    '...kkkk..kkkk...'
+  ],
+  // 16-bit Golden-Purple Rune Bat Spirit (Typing)
+  bat_rune: [
+    '................',
+    '.kk..........kk.',
+    'khhk..kkkk..khhk',
+    'khggkkhyyhkkggdk',
+    'khggghyyyyhgggdk',
+    'kggkgywkywygkddk',
+    '.kk.kywkywyk.kk.',
+    '....kyyyyyyk....',
+    '...khhyaayhhk...',
+    '..khggyaayggdk..',
+    '..kggkyaaykddk..',
+    '...kk.kaak.kk...',
+    '......kppk......',
+    '.....kpwwpk.....',
+    '......kkkk......',
+    '................'
+  ],
+  // 16-bit Crowned Rune Spirit Boss (Typing)
+  boss_rune: [
+    '..k....kk....k..',
+    '..ky..kyyk..yk..',
+    '..kyykyyyykyyk..',
+    '..kyyaaaaaayyk..',
+    '.kkhhggggggddkk.',
+    'khhggggppggggddk',
+    'khggkwkppkwkggdk',
+    'khggkwkppkwkggdk',
+    'kgggppppppppggdk',
+    'kggpyywwwwyyggdk',
+    'kggpyywwwwyyggdk',
+    'kgggppaaaappggdk',
+    '.kddddddddddddk.',
+    '..keeyyyyyyeek..',
+    '...kkeeeeeekk...',
+    '.....kkkkkk.....'
+  ],
+  // 16-bit Collectible Gold Star
+  pickup_star: [
+    '................',
+    '.......kk.......',
+    '......kwwk......',
+    '......kyyk......',
+    '.....kwyyyk.....',
+    '.kkkkwyyyyakkkk.',
+    'kwwyyyyyyyyyyyak',
+    '.kkyyyyyyyyyakk.',
+    '...kyyywwyyak...',
+    '...kyyyyyyyak...',
+    '..kyyyyaayyyak..',
+    '..kyyak..kaayk..',
+    '.kyyak....kaayk.',
+    '.kakk......kkak.',
+    '..kk........kk..',
+    '................'
+  ],
+  // 16-bit Collectible Ruby Heart
+  pickup_heart: [
+    '................',
+    '................',
+    '..kkkk....kkkk..',
+    '.kffffk..krrrrk.',
+    'kfwwffrkkrfrrrrk',
+    'kfwffrrrrfrrrrrk',
+    'kffrrrrrrrrrrrok',
+    'kfrrrrrrrrrrrrok',
+    '.krrrrrrrrrrrok.',
+    '..krrrrrrrrrok..',
+    '...krrrrrrrok...',
+    '....krrrrrok....',
+    '.....krrrok.....',
+    '......krok......',
+    '.......kk.......',
+    '................'
   ]
 };
 
@@ -413,6 +588,7 @@ class ArcadeView {
     // Offscreen caches for 60 FPS lock
     this.cachedIslandCanvas = null;
     this.cachedIslandKey = null;
+    this.cachedBastionBg = null;
     this.cachedWallsRef = null;
     this.cachedWallsParsed = [];
     this.spriteCache = new Map();
@@ -451,6 +627,7 @@ class ArcadeView {
     }
     this.cachedIslandCanvas = null;
     this.cachedIslandKey = null;
+    this.cachedBastionBg = null;
   }
 
   resetVisuals() {
@@ -461,6 +638,7 @@ class ArcadeView {
     this.statusBanner = null;
     this.cachedIslandCanvas = null;
     this.cachedIslandKey = null;
+    this.cachedBastionBg = null;
     this.cachedWallsRef = null;
     this.cachedWallsParsed = [];
   }
@@ -1755,6 +1933,602 @@ class ArcadeView {
       ctx.fillText('💔 หัวใจหมดแล้ว! กด [Spacebar] เพื่อเริ่มด่านนี้ใหม่อีกครั้ง', this.logicalW / 2, hudY + hudH / 2 + 1);
     } else {
       ctx.fillText('🕹️ [⬅ ➡] วิ่งซ้าย-ขวา • [Spacebar / ⬆] กระโดด • [พิมพ์อักษรบนหัวศัตรู] ยิงพลังเวทปราบศัตรู! 🚩', this.logicalW / 2, hudY + hudH / 2 + 1);
+    }
+
+    ctx.restore();
+  }
+
+  // Alias for particle FX system
+  updateAndDrawParticles() {
+    this.updateAndDrawFX();
+  }
+
+  // -----------------------------------------------------------
+  // Scene 4: Pixel Wizard's Bastion (16-bit Top-Down Mouse + Keyboard)
+  // -----------------------------------------------------------
+  drawBastionBgRaw(ctx) {
+    const w = this.logicalW || 640;
+    const h = this.logicalH || 360;
+    const wallTop = 48;
+    const wallBot = 320;
+    const wallLeft = 24;
+    const wallRight = w - 24;
+
+    // Outer castle dark base
+    ctx.fillStyle = '#141628';
+    ctx.fillRect(0, 0, w, h);
+
+    // 16-bit Zelda SNES Courtyard Stone Tiles (32x32 flagstones)
+    const tile = 32;
+    for (let y = wallTop; y < wallBot; y += tile) {
+      for (let x = wallLeft; x < wallRight; x += tile) {
+        const tx = Math.floor((x - wallLeft) / tile);
+        const ty = Math.floor((y - wallTop) / tile);
+        const isEven = (tx + ty) % 2 === 0;
+        const tw = Math.min(tile, wallRight - x);
+        const th = Math.min(tile, wallBot - y);
+
+        ctx.fillStyle = isEven ? '#2c3352' : '#262c47';
+        ctx.fillRect(x, y, tw, th);
+
+        // Beveled 16-bit stone top/left highlight
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.fillRect(x, y, tw, 2);
+        ctx.fillRect(x, y, 2, th);
+
+        // Stone mortar shadow
+        ctx.fillStyle = '#1b2036';
+        ctx.fillRect(x, y + th - 2, tw, 2);
+        ctx.fillRect(x + tw - 2, y, 2, th);
+
+        // Deterministic 16-bit moss / stone speckles
+        const hash = (tx * 19 + ty * 37) % 7;
+        if (hash === 0) {
+          ctx.fillStyle = '#3b4469';
+          ctx.fillRect(x + 8, y + 10, 6, 2);
+          ctx.fillRect(x + 10, y + 12, 4, 2);
+        } else if (hash === 4) {
+          ctx.fillStyle = '#1f2540';
+          ctx.fillRect(x + 18, y + 20, 6, 2);
+        }
+      }
+    }
+
+    // Subtle carved arcane courtyard center emblem (crisp pixel rects, zero radial gradients)
+    const cx = Math.round(w / 2);
+    const cy = Math.round((wallTop + wallBot) / 2);
+    ctx.strokeStyle = 'rgba(167, 139, 250, 0.22)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx - 56, cy - 40, 112, 80);
+    ctx.strokeRect(cx - 38, cy - 26, 76, 52);
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+    ctx.fillRect(cx - 12, cy - 12, 24, 24);
+    ctx.fillStyle = 'rgba(192, 132, 252, 0.2)';
+    ctx.fillRect(cx - 4, cy - 4, 8, 8);
+
+    // Top Castle Stone Battlement Wall
+    ctx.fillStyle = '#3b3f63';
+    ctx.fillRect(0, 0, w, wallTop);
+    ctx.fillStyle = '#525885';
+    ctx.fillRect(0, 0, w, 6);
+    ctx.fillStyle = '#252845';
+    ctx.fillRect(0, wallTop - 10, w, 10);
+    // Top wall brick joints
+    ctx.fillStyle = '#16182c';
+    for (let bx = 0; bx < w; bx += 32) {
+      ctx.fillRect(bx, 6, 2, 18);
+      ctx.fillRect(bx + 16, 24, 2, 14);
+    }
+    ctx.fillRect(0, 22, w, 2);
+    ctx.fillRect(0, wallTop - 2, w, 2);
+
+    // Left & Right Castle Stone Walls
+    ctx.fillStyle = '#35395b';
+    ctx.fillRect(0, wallTop, wallLeft, wallBot - wallTop);
+    ctx.fillRect(wallRight, wallTop, w - wallRight, wallBot - wallTop);
+    ctx.fillStyle = '#4e5480';
+    ctx.fillRect(wallLeft - 4, wallTop, 2, wallBot - wallTop);
+    ctx.fillRect(wallRight + 2, wallTop, 2, wallBot - wallTop);
+    ctx.fillStyle = '#16182c';
+    ctx.fillRect(wallLeft - 2, wallTop, 2, wallBot - wallTop);
+    ctx.fillRect(wallRight, wallTop, 2, wallBot - wallTop);
+    for (let by = wallTop; by < wallBot; by += 24) {
+      ctx.fillRect(0, by, wallLeft, 2);
+      ctx.fillRect(wallRight, by, w - wallRight, 2);
+    }
+
+    // Bottom Castle Wall Border (behind HUD bar)
+    ctx.fillStyle = '#252845';
+    ctx.fillRect(0, wallBot, w, h - wallBot);
+    ctx.fillStyle = '#4e5480';
+    ctx.fillRect(0, wallBot, w, 3);
+    ctx.fillStyle = '#121426';
+    ctx.fillRect(0, wallBot + 3, w, 2);
+
+    // Inner courtyard top/left wall drop shadows
+    ctx.fillStyle = 'rgba(10, 9, 24, 0.35)';
+    ctx.fillRect(wallLeft, wallTop, wallRight - wallLeft, 6);
+    ctx.fillRect(wallLeft, wallTop, 5, wallBot - wallTop);
+
+    // Static Iron Torch Sconces (flames animated per-frame on top)
+    const sconces = [
+      { x: 120, y: 36 },
+      { x: 320, y: 36 },
+      { x: 520, y: 36 },
+      { x: 12, y: 184 },
+      { x: w - 12, y: 184 }
+    ];
+    for (let i = 0; i < sconces.length; i++) {
+      const s = sconces[i];
+      ctx.fillStyle = '#0a0918';
+      ctx.fillRect(s.x - 6, s.y - 2, 12, 10);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(s.x - 4, s.y, 8, 6);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(s.x - 3, s.y, 6, 2);
+    }
+  }
+
+  ensureBastionBg() {
+    if (this.cachedBastionBg) return this.cachedBastionBg;
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+      return null;
+    }
+    try {
+      const off = document.createElement('canvas');
+      off.width = this.logicalW || 640;
+      off.height = this.logicalH || 360;
+      const octx = off.getContext('2d');
+      if (!octx) return null;
+      octx.imageSmoothingEnabled = false;
+      this.drawBastionBgRaw(octx);
+      this.cachedBastionBg = off;
+      return off;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  drawBastionTorches() {
+    const ctx = this.ctx;
+    const w = this.logicalW || 640;
+    const sconces = [
+      { x: 120, y: 32 },
+      { x: 320, y: 32 },
+      { x: 520, y: 32 },
+      { x: 12, y: 180 },
+      { x: w - 12, y: 180 }
+    ];
+    const flick = Math.floor(this.time / 8) % 2;
+    for (let i = 0; i < sconces.length; i++) {
+      const s = sconces[i];
+      const f = (flick + i) % 2;
+      // Cheap translucent warm pixel glow (no createRadialGradient)
+      ctx.fillStyle = f === 0 ? 'rgba(251, 146, 60, 0.16)' : 'rgba(253, 224, 71, 0.12)';
+      ctx.fillRect(s.x - 14, s.y - 12, 28, 24);
+      // Crisp 16-bit pixel flame
+      ctx.fillStyle = '#ea580c';
+      ctx.fillRect(s.x - 4, s.y - 6 - f, 8, 8 + f);
+      ctx.fillStyle = '#fb923c';
+      ctx.fillRect(s.x - 3, s.y - 8 - f, 6, 8);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(s.x - 2, s.y - 6, 4, 5);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(s.x - 1, s.y - 4, 2, 2);
+    }
+  }
+
+  // Mini 16-bit Left/Right Mouse Icon Badge above enemies
+  drawMiniMouseBadge(cx, topY, side = 'left') {
+    const ctx = this.ctx;
+    const bob = Math.floor(this.time / 14) % 2 === 0 ? -1 : 0;
+    const rx = Math.round(cx);
+    const ry = Math.round(topY + bob);
+    const isLeft = side === 'left';
+    const accent = isLeft ? '#fb923c' : '#38bdf8';
+
+    // Dark pixel outline
+    ctx.fillStyle = '#0a0918';
+    ctx.fillRect(rx - 8, ry - 9, 16, 18);
+    // Mouse body
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(rx - 6, ry - 7, 12, 14);
+    // Lower palm shade
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(rx - 6, ry + 1, 12, 6);
+    // Button divider line
+    ctx.fillStyle = '#0a0918';
+    ctx.fillRect(rx - 1, ry - 7, 2, 8);
+    ctx.fillRect(rx - 6, ry, 12, 1);
+
+    // Highlight active mouse button (Orange Left / Cyan Right)
+    ctx.fillStyle = accent;
+    if (isLeft) {
+      ctx.fillRect(rx - 6, ry - 7, 5, 7);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(rx - 5, ry - 6, 2, 2);
+    } else {
+      ctx.fillRect(rx + 1, ry - 7, 5, 7);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(rx + 3, ry - 6, 2, 2);
+    }
+  }
+
+  // Crisp 16-bit Integer-Aligned Pixel Crosshair
+  drawCrosshair16Bit(vx, vy, lastAction = null, feedbackTimer = 0) {
+    const ctx = this.ctx;
+    const cx = Math.round(vx);
+    const cy = Math.round(vy);
+    const active = feedbackTimer > 0;
+
+    let mainColor = '#ffffff';
+    let glowColor = '#fde047';
+    if (active && lastAction === 'fire') {
+      mainColor = '#fb923c';
+      glowColor = '#fde047';
+    } else if (active && lastAction === 'frost') {
+      mainColor = '#38bdf8';
+      glowColor = '#e0f2fe';
+    } else if (active && lastAction === 'lightning') {
+      mainColor = '#fde047';
+      glowColor = '#f59e0b';
+    }
+
+    ctx.save();
+    // Feedback glow ring on action
+    if (active) {
+      const expand = Math.round((1 - Math.min(1, feedbackTimer / 14)) * 6);
+      const rad = 10 + expand;
+      ctx.strokeStyle = glowColor;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - rad, cy - rad, rad * 2, rad * 2);
+    }
+
+    // Dark pixel outline for high visibility on any tile
+    ctx.fillStyle = '#0a0918';
+    ctx.fillRect(cx - 10, cy - 2, 7, 4);
+    ctx.fillRect(cx + 3, cy - 2, 7, 4);
+    ctx.fillRect(cx - 2, cy - 10, 4, 7);
+    ctx.fillRect(cx - 2, cy + 3, 4, 7);
+    ctx.fillRect(cx - 2, cy - 2, 4, 4);
+
+    // Crisp crosshair ticks
+    ctx.fillStyle = mainColor;
+    ctx.fillRect(cx - 9, cy - 1, 5, 2);
+    ctx.fillRect(cx + 4, cy - 1, 5, 2);
+    ctx.fillRect(cx - 1, cy - 9, 2, 5);
+    ctx.fillRect(cx - 1, cy + 4, 2, 5);
+
+    // Center specular pixel
+    ctx.fillStyle = glowColor;
+    ctx.fillRect(cx - 1, cy - 1, 2, 2);
+    ctx.restore();
+  }
+
+  renderMouseArcade(game, dt = 1) {
+    this.dt = dt;
+    this.time += dt;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+
+    if (this.shakeTime > 0) {
+      ctx.translate(
+        Math.round((Math.random() - 0.5) * this.shakeMag),
+        Math.round((Math.random() - 0.5) * this.shakeMag)
+      );
+      this.shakeTime = Math.max(0, this.shakeTime - dt);
+    }
+
+    // 1. Cached Courtyard Backdrop + Animated Torches + Stone Pillars
+    const cachedBg = this.ensureBastionBg();
+    if (cachedBg && typeof ctx.drawImage === 'function') {
+      ctx.drawImage(cachedBg, 0, 0);
+    } else {
+      this.drawBastionBgRaw(ctx);
+    }
+    this.drawBastionTorches();
+
+    const pillars = game.pillars || [];
+    for (let i = 0; i < pillars.length; i++) {
+      const p = pillars[i];
+      const pw = p.w || (p.r ? p.r * 2 : 28);
+      const ph = p.h || (p.r ? p.r * 2 : 28);
+      const px = Math.round(p.w ? p.x : p.x - pw / 2);
+      const py = Math.round(p.h ? p.y : p.y - ph / 2);
+
+      // Pillar shadow
+      ctx.fillStyle = 'rgba(10, 9, 24, 0.45)';
+      ctx.fillRect(px + 3, py + ph - 2, pw, 7);
+      // Pillar outline & stone body
+      ctx.fillStyle = '#0a0918';
+      ctx.fillRect(px - 2, py - 2, pw + 4, ph + 4);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(px, py, pw, ph);
+      // Top carved cap highlight
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(px, py, pw, 6);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(px + 2, py + 2, pw - 4, 2);
+      // Fluted pillar vertical shading
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(px + 4, py + 8, 3, Math.max(0, ph - 12));
+      ctx.fillRect(px + pw - 7, py + 8, 3, Math.max(0, ph - 12));
+    }
+
+    // 2. Danger Zones (Pulsing Telegraphed Warning Circles)
+    const dangerZones = game.dangerZones || [];
+    for (let i = 0; i < dangerZones.length; i++) {
+      const dz = dangerZones[i];
+      const dx = Math.round(dz.x);
+      const dy = Math.round(dz.y);
+      const dr = Math.max(8, Math.round(dz.r || 28));
+      const pulse = 0.5 + 0.5 * Math.sin(this.time * 0.25 + i);
+
+      ctx.save();
+      ctx.fillStyle = `rgba(239, 68, 68, ${(0.16 + pulse * 0.16).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = pulse > 0.5 ? '#fde047' : '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Inner warning exclamation mark
+      ctx.fillStyle = '#fef08a';
+      ctx.font = 'bold 14px "Sarabun", "Noto Sans Thai", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('!', dx, dy + 1);
+      ctx.restore();
+    }
+
+    // 3. Pickups (Bobbing 16-bit Stars & Hearts)
+    const pickups = game.pickups || [];
+    for (let i = 0; i < pickups.length; i++) {
+      const pk = pickups[i];
+      if (pk.collected) continue;
+      const px = Math.round(pk.x);
+      const py = Math.round(pk.y);
+      const bob = Math.round(Math.sin(this.time * 0.14 + i) * 2);
+      ctx.fillStyle = 'rgba(10, 9, 24, 0.35)';
+      ctx.fillRect(px - 7, py + 8, 14, 4);
+      const spriteName = pk.type === 'heart' ? 'pickup_heart' : 'pickup_star';
+      this.drawPixelSprite(spriteName, 'bastion', px, py + bob, 20, 20);
+    }
+
+    // 4. Enemies (Sprites + Color-Coded Aura + Mouse/Rune Badges)
+    const enemies = game.enemies || [];
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      if (e.alive === false) continue;
+      const ex = Math.round(e.x);
+      const ey = Math.round(e.y);
+      const er = Math.round(e.r || 16);
+      const isBoss = e.type === 'boss_rune';
+      const isRune = e.type === 'bat_rune' || isBoss;
+      const isIce = e.type === 'golem_ice' && (e.shield > 0 || e.color === 'blue');
+      const sz = isBoss ? 38 : 30;
+      const hover = isRune
+        ? Math.round(Math.sin(this.time * 0.16 + i) * 3)
+        : (Math.floor(this.time / 12 + i) % 2 === 0 ? 0 : 1);
+
+      // Floor shadow
+      ctx.fillStyle = 'rgba(10, 9, 24, 0.42)';
+      ctx.fillRect(ex - Math.round(er * 0.75), ey + Math.round(er * 0.65), Math.round(er * 1.5), 5);
+
+      // Color-coded aura ring under enemy
+      ctx.save();
+      if (isRune) {
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.22)';
+      } else if (isIce) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      } else {
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.85)';
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.2)';
+      }
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(ex, ey + 2, er + 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Enemy 16x16 Pixel Sprite
+      const spriteName = PIXEL_SPRITES[e.type] ? e.type : 'slime_fire';
+      this.drawPixelSprite(spriteName, 'bastion', ex, ey + hover, sz, sz);
+
+      // Hit flash feedback
+      if (e.hitFlash > 0) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.fillRect(ex - Math.round(sz / 2), ey - Math.round(sz / 2), sz, sz);
+      }
+
+      // Color-coded action badge above enemy
+      const badgeY = ey - Math.round(sz / 2) - 12;
+      if (isRune) {
+        const activeChar = (e.chars && e.chars[e.charIndex]) ? e.chars[e.charIndex] : (e.char || '?');
+        this.drawFloatingKeyBadge(ex, badgeY, activeChar, '#d97706', true);
+      } else if (isIce) {
+        this.drawMiniMouseBadge(ex, badgeY, 'right');
+      } else {
+        this.drawMiniMouseBadge(ex, badgeY, 'left');
+      }
+    }
+
+    // 5. Hero + Faint Dotted Aim Line + Stage 1 Arrow Hints
+    const hero = game.hero || { x: 320, y: 200, facing: 1, invulnTimer: 0 };
+    const hx = Math.round(hero.x);
+    const hy = Math.round(hero.y);
+    const facing = hero.facing || 1;
+    const ch = game.crosshair;
+
+    // Faint dotted pixel aim line from hero staff to crosshair when inBounds
+    if (ch && ch.inBounds) {
+      const sx = hx + facing * 10;
+      const sy = hy - 2;
+      const dx = ch.x - sx;
+      const dy = ch.y - sy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 14) {
+        const steps = Math.min(28, Math.floor(dist / 10));
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+        for (let s = 1; s < steps; s++) {
+          const t = s / steps;
+          ctx.fillRect(Math.round(sx + dx * t) - 1, Math.round(sy + dy * t) - 1, 2, 2);
+        }
+      }
+    }
+
+    const blinkHide = hero.invulnTimer > 0 && Math.floor(this.time / 4) % 2 === 0;
+    if (!blinkHide) {
+      // Hero floor shadow
+      ctx.fillStyle = 'rgba(10, 9, 24, 0.45)';
+      ctx.fillRect(hx - 11, hy + 11, 22, 5);
+
+      const isMoving = Math.abs(hero.vx || 0) > 0.2 || Math.abs(hero.vy || 0) > 0.2;
+      const heroSprite = isMoving && Math.floor(this.time / 8) % 2 === 1 ? 'wizard_hero_1' : 'wizard_hero';
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.scale(facing, 1);
+      this.drawPixelSprite(heroSprite, 'bastion', 0, 0, 32, 32);
+      ctx.restore();
+    }
+
+    // Stage 1 gentle arrow movement hints around hero
+    if (game.stage === 1 && (game.phase === 'move' || this.time < 240)) {
+      const hintPulse = Math.floor(this.time / 18) % 2 === 0 ? 1 : 0;
+      ctx.save();
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.75)';
+      ctx.font = 'bold 11px "Sarabun", "Noto Sans Thai", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('▲', hx, hy - 24 - hintPulse);
+      ctx.fillText('▼', hx, hy + 25 + hintPulse);
+      ctx.fillText('◀', hx - 25 - hintPulse, hy);
+      ctx.fillText('▶', hx + 25 + hintPulse, hy);
+      ctx.restore();
+    }
+
+    // 6. Projectiles (Fireballs, Frost Rings, Jagged Gold Lightning Bolts) + Particles
+    const projectiles = game.projectiles || [];
+    for (let i = 0; i < projectiles.length; i++) {
+      const pr = projectiles[i];
+      const px = Math.round(pr.x);
+      const py = Math.round(pr.y);
+
+      if (pr.type === 'lightning') {
+        const tx = Math.round(pr.tx !== undefined ? pr.tx : px);
+        const ty = Math.round(pr.ty !== undefined ? pr.ty : py);
+        const midX1 = Math.round(px + (tx - px) * 0.33 + (i % 2 === 0 ? 7 : -7));
+        const midY1 = Math.round(py + (ty - py) * 0.33 - 6);
+        const midX2 = Math.round(px + (tx - px) * 0.66 + (i % 2 === 0 ? -7 : 7));
+        const midY2 = Math.round(py + (ty - py) * 0.66 + 6);
+
+        ctx.save();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(midX1, midY1);
+        ctx.lineTo(midX2, midY2);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(midX1, midY1);
+        ctx.lineTo(midX2, midY2);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        ctx.restore();
+      } else if (pr.type === 'frost') {
+        // Expanding cyan pixel frost ring
+        const rad = 10 + Math.round((1 - Math.max(0, Math.min(1, (pr.life || 10) / 18))) * 8);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(px - rad, py - rad, rad * 2, rad * 2);
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px - rad + 2, py - rad + 2, (rad - 2) * 2, (rad - 2) * 2);
+      } else {
+        // Fireball (default)
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(px - 6, py - 6, 12, 12);
+        ctx.fillStyle = '#fb923c';
+        ctx.fillRect(px - 4, py - 4, 8, 8);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(px - 2, py - 2, 4, 4);
+      }
+    }
+
+    this.updateAndDrawParticles();
+
+    // 7. 16-bit Pixel Crosshair
+    if (ch && (ch.inBounds || ch.feedbackTimer > 0)) {
+      this.drawCrosshair16Bit(ch.x, ch.y, ch.lastAction, ch.feedbackTimer);
+    }
+
+    // 8. Top-Left SNES HUD + Phase Indicator + Hint Banner + Bottom SNES Guide Bar
+    const hearts = Math.max(0, game.hearts ?? 3);
+    const maxHearts = Math.max(hearts, game.maxHearts ?? 3);
+    const defeated = game.defeatedCount ?? 0;
+    const targetDefeats = Math.max(1, game.targetDefeats ?? 8);
+    const score = game.score ?? 0;
+
+    this.drawRpgBox(8, 6, 290, 32, 'rgba(16, 26, 74, 0.92)', '#fde047');
+    ctx.font = 'bold 12px "Sarabun", "Noto Sans Thai", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const heartsStr = '❤️'.repeat(hearts) + '🖤'.repeat(Math.max(0, maxHearts - hearts));
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`${heartsStr}  ⚔️ ${defeated}/${targetDefeats}  ⭐ ${score}`, 18, 22);
+
+    // Top-Right Phase & Progress Box
+    const phaseLabels = {
+      move: '🏃 หลบหลีก',
+      combat: '🔥 ต่อสู้',
+      rune: '⌨️ พิมพ์รูน'
+    };
+    const phaseText = phaseLabels[game.phase] || '⚔️ ปกป้องป้อม';
+    const stageNum = game.stage || 1;
+    this.drawRpgBox(this.logicalW - 196, 6, 188, 32, 'rgba(16, 26, 74, 0.92)', '#c084fc');
+    ctx.fillStyle = '#fef08a';
+    ctx.textAlign = 'center';
+    ctx.fillText(`ด่าน ${stageNum} • ${phaseText}`, this.logicalW - 102, 22);
+
+    // Hint Message Banner (e.g. 'ลองคลิกขวา ❄️' / 'ลองคลิกซ้าย 🔥')
+    if (game.hintMessage && game.hintMessage.timer > 0 && game.hintMessage.text) {
+      const boxW = 240;
+      const boxX = Math.round((this.logicalW - boxW) / 2);
+      this.drawRpgBox(boxX, 50, boxW, 28, 'rgba(76, 29, 149, 0.94)', '#fde047');
+      ctx.fillStyle = '#fef9c3';
+      ctx.font = 'bold 13px "Sarabun", "Noto Sans Thai", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(game.hintMessage.text, this.logicalW / 2, 65);
+    }
+
+    // Bottom SNES Guide Bar
+    const hudH = 32;
+    const hudY = this.logicalH - hudH - 4;
+    this.drawRpgBox(8, hudY, this.logicalW - 16, hudH, '#121c54', '#fde047');
+    ctx.font = 'bold 12px "Sarabun", "Noto Sans Thai", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (game.status === 'lost') {
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillText('💔 หัวใจหมดแล้ว! กด [Spacebar] เพื่อเริ่มด่านนี้ใหม่อีกครั้ง', this.logicalW / 2, hudY + hudH / 2 + 1);
+    } else {
+      ctx.fillStyle = '#fef08a';
+      ctx.fillText('⬅️⬆️⬇️➡️ เดิน | 🖱️ซ้าย 🔥 | 🖱️ขวา ❄️ | ⌨️ พิมพ์รูน', this.logicalW / 2, hudY + hudH / 2 + 1);
     }
 
     ctx.restore();

@@ -343,7 +343,7 @@ test('ArcadeView 2.5D: renders all 3 biomes safely without roundRect/ellipse and
   assert.doesNotThrow(() => view.renderDungeonRelic(g3));
 });
 
-test('ArcadeBridge: Lettercraft 3D option is removed from lobby and only 3 MMORPG games are available', () => {
+test('ArcadeBridge: Lettercraft 3D option is removed from lobby and all 4 16-bit games are available', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const bridgeSrc = fs.readFileSync(path.join(__dirname, '../src/arcade/bridge.js'), 'utf-8');
@@ -352,6 +352,7 @@ test('ArcadeBridge: Lettercraft 3D option is removed from lobby and only 3 MMORP
   assert.ok(bridgeSrc.includes('data-game="rune_coder"'), 'Lobby must contain rune_coder');
   assert.ok(bridgeSrc.includes('data-game="crystal_reflector"'), 'Lobby must contain crystal_reflector');
   assert.ok(bridgeSrc.includes('data-game="dungeon_relic"'), 'Lobby must contain dungeon_relic');
+  assert.ok(bridgeSrc.includes('data-game="wizard_bastion"'), 'Lobby must contain wizard_bastion');
 });
 
 test('Arcade Performance: snappy hero tween responsiveness (>= 50% movement in frame 1)', () => {

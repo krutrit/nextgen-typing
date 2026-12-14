@@ -60,6 +60,14 @@ const ArcadeSFX = {
     this.tone(293.66, 0.1, 'triangle', 0.1, 0.045);
   },
   bump() { this.tone(115, 0.12, 'sawtooth', 0.08); },
+  fire() {
+    this.tone(520, 0.06, 'sawtooth', 0.07, 0);
+    this.tone(260, 0.09, 'triangle', 0.1, 0.025);
+  },
+  frost() {
+    this.tone(880, 0.07, 'sine', 0.09, 0);
+    this.tone(1318.5, 0.1, 'triangle', 0.08, 0.035);
+  },
   victory() {
     const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((n, i) => {
@@ -72,8 +80,34 @@ const ArcadeSFX = {
 const GAME_META = {
   rune_coder: { icon: '🌲', name: 'นักผจญภัยป่าเอลฟ์', biome: '🍄 Super Mario 16-Bit' },
   crystal_reflector: { icon: '⚡', name: 'ฮีโร่หอคอยคริสตัล', biome: '🔮 Mega Man X 16-Bit' },
-  dungeon_relic: { icon: '🏛️', name: 'นักวิ่งวิหารทองคำ', biome: '💨 Sonic 16-Bit' }
+  dungeon_relic: { icon: '🏛️', name: 'นักวิ่งวิหารทองคำ', biome: '💨 Sonic 16-Bit' },
+  wizard_bastion: {
+    title: 'ปราสาทจอมเวทพิกเซล',
+    name: 'ปราสาทจอมเวทพิกเซล',
+    subtitle: '16-Bit RPG • ลูกศร + เมาส์ซ้าย/ขวา + พิมพ์รูน',
+    biome: '16-Bit RPG • ลูกศร + เมาส์ซ้าย/ขวา + พิมพ์รูน',
+    icon: '🧙‍♂️',
+    theme: 'bastion',
+    controls: '⬅️⬆️⬇️➡️ เดิน | 🖱️ซ้าย 🔥 | 🖱️ขวา ❄️ | ⌨️ พิมพ์อักษร'
+  }
 };
+
+function clientToVirtual(rect, clientX, clientY, vw = 640, vh = 360) {
+  if (!rect || !rect.width || !rect.height) {
+    return { x: vw / 2, y: vh / 2, inBounds: false };
+  }
+  const scale = Math.min(rect.width / vw, rect.height / vh);
+  const drawW = vw * scale;
+  const drawH = vh * scale;
+  const offsetX = (rect.left || 0) + (rect.width - drawW) / 2;
+  const offsetY = (rect.top || 0) + (rect.height - drawH) / 2;
+  const rawX = (clientX - offsetX) / scale;
+  const rawY = (clientY - offsetY) / scale;
+  const inBounds = rawX >= 0 && rawX <= vw && rawY >= 0 && rawY <= vh;
+  const x = Math.max(0, Math.min(vw, rawX));
+  const y = Math.max(0, Math.min(vh, rawY));
+  return { x, y, inBounds };
+}
 
 function resolveTypedChar(e, expectedChars = []) {
   const raw = e.key;
@@ -96,6 +130,7 @@ const ArcadeBridge = {
   lobbyAbortController: null,
   animationFrameId: null,
   playbackTimers: [],
+  clientToVirtual,
 
   // Open 2.5D Fantasy Realm Lobby Selector
   openLobby(lessonChars = ['ก', 'ด', 'า', 'ส'], onExit = null) {
@@ -160,6 +195,20 @@ const ArcadeBridge = {
             <div class="arcade-desc">วิ่งตะลุยเหยียบแท่นสปริงเด้งสูง เก็บเหรียญทอง พิมพ์อักษรปลดผนึกหีบสมบัติสู่วิหาร!</div>
             <div class="arcade-tag">⬅➡ + Space + พิมพ์อักษร</div>
           </div>
+
+          <!-- Game 4: Pixel Wizard's Bastion (Arrows + Mouse L/R + Typing) -->
+          <div class="arcade-card arcade-card--bastion" data-game="wizard_bastion">
+            <span class="arcade-badge">16-BIT WIZARD</span>
+            <div class="arcade-icon-pedestal">🧙‍♂️</div>
+            <div class="arcade-name">ปราสาทจอมเวทพิกเซล</div>
+            <div class="arcade-biome">✨ 16-Bit RPG • ครบทุกทักษะคอมพิวเตอร์</div>
+            <div class="arcade-desc">เดินหลบด้วยลูกศร เล็งเมาส์คลิกซ้ายยิงไฟ คลิกขวาแช่แข็ง และพิมพ์อักษรรูนปราบมอนสเตอร์!</div>
+            <div class="arcade-skill-badges">
+              <span class="arcade-tag">⬅⬆⬇➡ ลูกศร</span>
+              <span class="arcade-tag">🖱️ เมาส์ ซ้าย/ขวา</span>
+              <span class="arcade-tag">⌨️ คีย์บอร์ด</span>
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -216,16 +265,19 @@ const ArcadeBridge = {
 
     const Core = typeof ArcadeCore !== 'undefined' ? ArcadeCore : (typeof window !== 'undefined' ? window.ArcadeCore : null);
     const Platformer = typeof ArcadePlatformer !== 'undefined' ? ArcadePlatformer : (typeof window !== 'undefined' ? window.ArcadePlatformer : null);
+    const MouseQuest = typeof ArcadeMouseQuest !== 'undefined' ? ArcadeMouseQuest : (typeof window !== 'undefined' ? window.ArcadeMouseQuest : null);
     const View = typeof ArcadeView !== 'undefined' ? ArcadeView : (typeof window !== 'undefined' ? window.ArcadeView : null);
 
-    if ((!Core && !Platformer) || !View) {
+    if ((!Core && !Platformer && !MouseQuest) || !View) {
       if (typeof alert === 'function') alert('⚠️ ไม่พบเอนจินเกม กำลังโหลดข้อมูล กรุณาลองใหม่อีกครั้ง');
       return;
     }
 
     const chars = (Array.isArray(lessonChars) && lessonChars.length > 0) ? lessonChars : ['ก', 'ด', 'า', 'ส'];
     let game;
-    if (Platformer && typeof Platformer.createGame === 'function') {
+    if (gameKey === 'wizard_bastion' && MouseQuest && typeof MouseQuest.createGame === 'function') {
+      game = MouseQuest.createGame(chars, 1);
+    } else if (Platformer && typeof Platformer.createGame === 'function') {
       game = Platformer.createGame(gameKey, { lessonChars: chars, stage: 1 });
     } else if (gameKey === 'rune_coder') {
       game = Core.createRuneCoder({ lessonChars: chars, stage: 1, random: true });
@@ -287,6 +339,16 @@ const ArcadeBridge = {
     };
     this.activeSession = session;
 
+    const syncAimCursor = () => {
+      if (!canvas || !canvas.classList) return;
+      if (game.mode === 'mouse_arcade' && game.status === 'playing') {
+        canvas.classList.add('arcade-canvas--aim');
+      } else {
+        canvas.classList.remove('arcade-canvas--aim');
+      }
+    };
+    syncAimCursor();
+
     const updateHeaderPills = () => {
       const stagePill = document.getElementById('arcade-stage-pill');
       const starsPill = document.getElementById('arcade-stars-pill');
@@ -307,6 +369,7 @@ const ArcadeBridge = {
       game.nextStage();
       view.resetVisuals();
       updateHeaderPills();
+      syncAimCursor();
       ArcadeSFX.unlock();
     };
 
@@ -315,6 +378,7 @@ const ArcadeBridge = {
       session.victoryShown = true;
       session.clearedCount++;
       updateHeaderPills();
+      syncAimCursor();
       view.spawnVictoryConfetti();
       ArcadeSFX.victory();
 
@@ -354,6 +418,7 @@ const ArcadeBridge = {
       removeVictoryOverlay();
       game.reset();
       view.resetVisuals();
+      syncAimCursor();
       ArcadeSFX.undo();
     };
 
@@ -364,6 +429,7 @@ const ArcadeBridge = {
       game.randomizeStage();
       view.resetVisuals();
       updateHeaderPills();
+      syncAimCursor();
       ArcadeSFX.rotate();
     };
 
@@ -467,12 +533,53 @@ const ArcadeBridge = {
     // Bind isolated capture-phase keyboard listener
     this.abortController = new AbortController();
     const { signal } = this.abortController;
-    const keysHeld = { left: false, right: false, jump: false };
+    const keysHeld = { left: false, right: false, up: false, down: false, jump: false };
+
+    if (game.mode === 'mouse_arcade' && canvas && typeof canvas.addEventListener === 'function') {
+      const getVirtualPos = (e) => {
+        const rect = typeof canvas.getBoundingClientRect === 'function'
+          ? canvas.getBoundingClientRect()
+          : { left: 0, top: 0, width: game.width || 640, height: game.height || 360 };
+        return this.clientToVirtual(rect, e.clientX, e.clientY, game.width || 640, game.height || 360);
+      };
+
+      canvas.addEventListener('mousemove', (e) => {
+        const pos = getVirtualPos(e);
+        if (typeof game.setAim === 'function') game.setAim(pos.x, pos.y, pos.inBounds);
+      }, { signal });
+
+      canvas.addEventListener('mouseleave', () => {
+        if (typeof game.setAim === 'function') {
+          const cx = game.crosshair ? game.crosshair.x : 320;
+          const cy = game.crosshair ? game.crosshair.y : 180;
+          game.setAim(cx, cy, false);
+        }
+      }, { signal });
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (e.button === 1) return;
+        if (e.button !== 0 && e.button !== 2) return;
+        if (game.status !== 'playing') return;
+        const pos = getVirtualPos(e);
+        if (typeof game.setAim === 'function') game.setAim(pos.x, pos.y, pos.inBounds);
+        if (typeof game.handleMouseAction === 'function') {
+          game.handleMouseAction(e.button, pos.x, pos.y, { shiftKey: Boolean(e.shiftKey) });
+        }
+      }, { signal });
+
+      canvas.addEventListener('contextmenu', (e) => {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+      }, { signal });
+    }
 
     window.addEventListener('keyup', (e) => {
       if (e.code === 'ArrowLeft') keysHeld.left = false;
       else if (e.code === 'ArrowRight') keysHeld.right = false;
-      else if (e.code === 'Space' || e.code === 'ArrowUp') keysHeld.jump = false;
+      else if (e.code === 'ArrowUp') { keysHeld.up = false; keysHeld.jump = false; }
+      else if (e.code === 'ArrowDown') keysHeld.down = false;
+      else if (e.code === 'Space') keysHeld.jump = false;
     }, { signal, capture: true });
 
     window.addEventListener('keydown', (e) => {
@@ -491,6 +598,35 @@ const ArcadeBridge = {
       if (game.status === 'won') {
         if (e.code === 'Space' || e.code === 'Enter') {
           advanceToNextStage();
+        }
+        return;
+      }
+
+      // ---------------------------------------------
+      // 16-bit Mouse + Keyboard Arcade Controls (Pixel Wizard's Bastion)
+      // ---------------------------------------------
+      if (game.mode === 'mouse_arcade') {
+        if (game.status === 'lost') {
+          if (e.code === 'Space' || e.code === 'Enter') {
+            resetCurrentStage();
+          }
+          return;
+        }
+        if (e.code === 'ArrowLeft') { keysHeld.left = true; return; }
+        if (e.code === 'ArrowRight') { keysHeld.right = true; return; }
+        if (e.code === 'ArrowUp') { keysHeld.up = true; return; }
+        if (e.code === 'ArrowDown') { keysHeld.down = true; return; }
+
+        if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const runeChars = (game.enemies || [])
+            .filter(en => en.alive)
+            .map(en => (Array.isArray(en.chars) && en.chars[en.charIndex] ? en.chars[en.charIndex] : en.char))
+            .filter(Boolean);
+          const expected = runeChars.length > 0 ? runeChars : (game.lessonChars || []);
+          const ch = resolveTypedChar(e, expected);
+          if (ch && typeof game.castSpell === 'function') {
+            game.castSpell(ch);
+          }
         }
         return;
       }
@@ -643,7 +779,55 @@ const ArcadeBridge = {
       const dt = Math.min(2.5, Math.max(0.25, (now - lastFrameTime) / 16.667));
       lastFrameTime = now;
 
-      if (game.mode === 'platformer') {
+      if (game.mode === 'mouse_arcade') {
+        if (typeof game.update === 'function') game.update(keysHeld, dt);
+        syncAimCursor();
+        const events = typeof game.drainEvents === 'function' ? game.drainEvents() : [];
+        for (const ev of events) {
+          if (!ev || !ev.type) continue;
+          const ex = typeof ev.x === 'number' ? ev.x : (game.hero ? game.hero.x : 320);
+          const ey = typeof ev.y === 'number' ? ev.y : (game.hero ? game.hero.y : 180);
+          if (ev.type === 'fire') {
+            ArcadeSFX.fire();
+            if (typeof view.spawnBurst === 'function') view.spawnBurst(ex, ey, ev.color || '#f97316', 8, 2.4);
+          } else if (ev.type === 'frost') {
+            ArcadeSFX.frost();
+            if (typeof view.spawnBurst === 'function') view.spawnBurst(ex, ey, ev.color || '#38bdf8', 10, 2.4);
+          } else if (ev.type === 'lightning') {
+            ArcadeSFX.unlock();
+            if (typeof view.spawnBurst === 'function') view.spawnBurst(ex, ey, ev.color || '#fde047', 14, 3.0);
+          } else if (ev.type === 'hit_enemy') {
+            ArcadeSFX.rotate();
+            if (typeof view.spawnBurst === 'function') view.spawnBurst(ex, ey, ev.color || '#fb923c', 10, 2.6);
+          } else if (ev.type === 'defeat') {
+            ArcadeSFX.unlock();
+            if (typeof view.spawnBurst === 'function') view.spawnBurst(ex, ey, ev.color || '#fde047', 14, 3.2);
+            if (ev.text && typeof view.spawnPopup === 'function') view.spawnPopup(ex, ey - 14, ev.text, ev.color || '#fde047');
+          } else if (ev.type === 'pickup') {
+            ArcadeSFX.queue();
+            if (typeof view.spawnBurst === 'function') view.spawnBurst(ex, ey, ev.color || '#fde047', 10, 2.2);
+            if (ev.text && typeof view.spawnPopup === 'function') view.spawnPopup(ex, ey - 12, ev.text, ev.color || '#86efac');
+          } else if (ev.type === 'wrong_click') {
+            ArcadeSFX.undo();
+            if (ev.text && typeof view.spawnPopup === 'function') view.spawnPopup(ex, ey - 14, ev.text, ev.color || '#fcd34d');
+          } else if (ev.type === 'hurt') {
+            ArcadeSFX.bump();
+            if (typeof view.triggerShake === 'function') view.triggerShake(6, 12);
+            if (typeof view.spawnBurst === 'function') view.spawnBurst(ex, ey, '#ef4444', 12, 2.8);
+          } else if (ev.type === 'win') {
+            if (!session.victoryShown) showVictoryOverlay();
+          } else if (ev.type === 'lose') {
+            ArcadeSFX.bump();
+            if (typeof view.triggerShake === 'function') view.triggerShake(8, 14);
+          }
+        }
+        if (game.status === 'won' && !session.victoryShown) {
+          showVictoryOverlay();
+        }
+        if (typeof view.renderMouseArcade === 'function') {
+          view.renderMouseArcade(game, dt);
+        }
+      } else if (game.mode === 'platformer') {
         const ev = game.update(keysHeld, dt);
         if (ev.jumped) ArcadeSFX.step();
         if (ev.bounced) ArcadeSFX.rotate();
@@ -679,8 +863,12 @@ const ArcadeBridge = {
       this.animationFrameId = null;
     }
     try {
-      if (typeof document !== 'undefined' && document.fullscreenElement && typeof document.exitFullscreen === 'function') {
-        document.exitFullscreen();
+      if (typeof document !== 'undefined') {
+        const canvas = document.getElementById('arcade-canvas');
+        if (canvas && canvas.classList) canvas.classList.remove('arcade-canvas--aim');
+        if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+          document.exitFullscreen();
+        }
       }
     } catch (_) {}
     const container = document.getElementById('arcade-game-container');
