@@ -177,6 +177,7 @@
       targets: [],
       bullets: [],
       splashes: [],
+      droplets: [],
       hero: {
         x: 112,
         y: 214,
@@ -187,10 +188,44 @@
         spinDir: 1,
         onGround: true,
         holding: false,
-        facing: 1
+        facing: 1,
+        limbPhase: 0,
+        scaleX: 1,
+        scaleY: 1,
+        recoilTimer: 0,
+        headbandWave: 0
       },
       spawn: { x: 112, y: 214 }
     };
+
+    function spawnDroplets(x, y, count, color, speedScale = 1) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / Math.max(1, count) + (game.tick * 0.13);
+        const spd = (1.6 + (i % 3) * 1.1) * speedScale;
+        game.droplets.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.8,
+          life: 16 + (i % 8),
+          size: 3 + (i % 2),
+          color: color || '#bae6fd'
+        });
+      }
+      if (game.droplets.length > 64) game.droplets.splice(0, game.droplets.length - 64);
+    }
+
+    function launchTargetRagdoll(t, fromX, fromY) {
+      t.alive = false;
+      t.knockback = true;
+      const dx = t.x - fromX;
+      const pushDir = dx >= 0 ? 1 : -1;
+      t.vx = pushDir * 5.2;
+      t.vy = -5.8;
+      t.rot = 0;
+      t.vRot = pushDir * 0.24;
+      t.inWater = false;
+      spawnDroplets(t.x, t.y, 8, '#38bdf8', 1.2);
+    }
 
     function loadStage(st) {
       game.stage = Math.max(1, st || 1);
@@ -201,9 +236,10 @@
       game.refillChar = game.lessonChars[(game.stage - 1) % game.lessonChars.length];
       game.platforms = layout.platforms;
       game.barrels = layout.barrels;
-      game.targets = layout.targets;
+      game.targets = layout.targets.map((t) => ({ ...t, rot: 0, vRot: 0, inWater: false }));
       game.bullets = [];
       game.splashes = [];
+      game.droplets = [];
       game.status = 'playing';
       game.hero = {
         x: layout.spawn.x,
@@ -211,11 +247,16 @@
         vx: 0,
         vy: 0,
         r: 16,
-        angle: -0.2,
+        angle: -0.18,
         spinDir: 1,
         onGround: true,
         holding: false,
-        facing: 1
+        facing: 1,
+        limbPhase: 0,
+        scaleX: 1,
+        scaleY: 1,
+        recoilTimer: 0,
+        headbandWave: 0
       };
     }
 
@@ -242,7 +283,7 @@
             t.shieldChar = null;
             game.hintMessage = { text: 'แรงระเบิดทำลายโล่รูนแล้ว!', timer: 90 };
           } else {
-            t.alive = false;
+            launchTargetRagdoll(t, barrel.x, barrel.y);
             game.score += 100;
             pushEvent({ type: 'unlock', x: t.x, y: t.y, color: '#38bdf8', text: '+100 💦' });
           }
@@ -269,6 +310,8 @@
       if (game.hero.onGround) {
         game.hero.vy = -6.8;
         game.hero.onGround = false;
+        game.hero.scaleX = 0.82;
+        game.hero.scaleY = 1.22;
       } else {
         game.hero.vy = Math.min(game.hero.vy, -2.5);
       }
@@ -292,24 +335,28 @@
       const dirX = Math.cos(aim);
       const dirY = Math.sin(aim);
 
-      // Fire water blaster projectile
+      // Fire high-speed straight water blaster projectile aligned with laser sight
       game.bullets.push({
-        x: game.hero.x + dirX * 18,
-        y: game.hero.y + dirY * 18,
-        vx: dirX * 11.5,
-        vy: dirY * 11.5,
+        x: game.hero.x + dirX * 22,
+        y: game.hero.y + dirY * 22,
+        vx: dirX * 15.5,
+        vy: dirY * 15.5,
         r: 6,
         alive: true,
         mega: false
       });
 
-      // Apply Bullet Bros recoil impulse opposite to shot direction!
+      // Apply Bullet Bros recoil impulse + punchy squash/stretch & blaster kickback!
       const recoilStrength = 7.4;
       game.hero.vx = clamp(-dirX * recoilStrength, -9.5, 9.5);
       game.hero.vy = clamp(-dirY * recoilStrength - 2.0, -10.0, 6.0);
       game.hero.onGround = false;
       game.hero.facing = dirX >= 0 ? 1 : -1;
+      game.hero.recoilTimer = 12;
+      game.hero.scaleX = 1.24;
+      game.hero.scaleY = 0.80;
 
+      spawnDroplets(game.hero.x + dirX * 20, game.hero.y + dirY * 20, 6, '#7dd3fc', 1.1);
       game.splashes.push({ x: game.hero.x + dirX * 16, y: game.hero.y + dirY * 16, r: 4, maxR: 22, life: 12, color: '#7dd3fc' });
       pushEvent({ type: 'click', x: game.hero.x, y: game.hero.y, color: '#38bdf8' });
       return { fired: true, angle: aim };
@@ -408,6 +455,52 @@
       const timeScale = game.hero.holding ? 0.35 : 1.0;
       const h = game.hero;
 
+      // Animate character limbs, headband & squash-and-stretch recovery
+      h.headbandWave = (h.headbandWave || 0) + 0.22 * step;
+      if (h.recoilTimer > 0) h.recoilTimer = Math.max(0, h.recoilTimer - step);
+      h.scaleX += (1 - h.scaleX) * Math.min(1, 0.22 * step);
+      h.scaleY += (1 - h.scaleY) * Math.min(1, 0.22 * step);
+      if (h.holding || !h.onGround) {
+        h.limbPhase = (h.limbPhase || 0) + (h.holding ? 0.35 : 0.24) * step;
+      } else {
+        h.limbPhase = (h.limbPhase || 0) + 0.08 * step;
+      }
+
+      // Update water droplets
+      for (let i = game.droplets.length - 1; i >= 0; i--) {
+        const d = game.droplets[i];
+        d.x += d.vx * step;
+        d.y += d.vy * step;
+        d.vy += 0.22 * step;
+        d.life -= step;
+        if (d.life <= 0) game.droplets.splice(i, 1);
+      }
+
+      // Update ragdoll tumbling targets
+      for (const t of game.targets) {
+        if (!t.alive && t.knockback) {
+          t.x += (t.vx || 0) * step;
+          t.y += (t.vy || 0) * step;
+          t.rot = (t.rot || 0) + (t.vRot || 0.2) * step;
+          if (!t.inWater) {
+            t.vy = (t.vy || 0) + 0.36 * step;
+            if (t.y >= WATER_Y + 8) {
+              t.inWater = true;
+              t.vy *= 0.2;
+              t.vx *= 0.35;
+              t.vRot *= 0.25;
+              game.splashes.push({ x: t.x, y: WATER_Y, r: 6, maxR: 36, life: 16, color: '#bae6fd' });
+              spawnDroplets(t.x, WATER_Y, 6, '#e0f2fe', 0.9);
+            }
+          } else {
+            // Bob gently floating in the water like Bullet Bros!
+            t.vx *= 0.92;
+            t.vy = Math.sin(game.tick * 0.12 + t.x) * 0.25;
+            t.y = clamp(t.y, WATER_Y + 6, WATER_Y + 26);
+          }
+        }
+      }
+
       if (h.holding) {
         h.angle += 0.085 * h.spinDir * step;
       }
@@ -423,7 +516,8 @@
       if (h.x > VIEW_W - h.r) { h.x = VIEW_W - h.r; h.vx = -Math.abs(h.vx) * 0.6; }
       if (h.y < h.r + 36) { h.y = h.r + 36; h.vy = Math.abs(h.vy) * 0.3; }
 
-      // Platform landing collision
+      // Platform landing collision (with squash-on-land impact!)
+      const wasOnGround = h.onGround;
       h.onGround = false;
       for (const p of game.platforms) {
         if (h.x + h.r * 0.7 > p.x && h.x - h.r * 0.7 < p.x + p.w) {
@@ -431,6 +525,10 @@
           const currBottom = h.y + h.r;
           if (h.vy >= 0 && prevBottom <= p.y + 12 && currBottom >= p.y) {
             h.y = p.y - h.r;
+            if (!wasOnGround && h.vy > 2.2) {
+              h.scaleX = 1.25;
+              h.scaleY = 0.76;
+            }
             h.vy = 0;
             h.vx *= 0.72;
             h.onGround = true;
@@ -438,12 +536,12 @@
         }
       }
 
-      // Update water bullets
+      // Update water bullets (fast & accurate along the laser sight)
       for (let i = game.bullets.length - 1; i >= 0; i--) {
         const b = game.bullets[i];
         b.x += b.vx * step;
         b.y += b.vy * step;
-        b.vy += 0.14 * step; // slight water arc
+        b.vy += 0.025 * step; // minimal arc so shot tracks the full laser line accurately
 
         // Out of bounds or water splash
         if (b.x < -20 || b.x > VIEW_W + 20 || b.y > WATER_Y + 12 || b.y < -20) {
@@ -474,7 +572,7 @@
                 game.hintMessage = { text: `ติดโล่รูน! พิมพ์ "${t.shieldChar}" เพื่อทำลายโล่ก่อน`, timer: 120 };
                 pushEvent({ type: 'bump', x: t.x, y: t.y, color: '#facc15' });
               } else {
-                t.alive = false;
+                launchTargetRagdoll(t, b.x, b.y);
                 game.score += 100;
                 game.splashes.push({ x: t.x, y: t.y, r: 6, maxR: 38, life: 16, color: '#38bdf8' });
                 pushEvent({ type: 'unlock', x: t.x, y: t.y, color: '#38bdf8', text: '+100 💦' });
@@ -524,6 +622,58 @@
 
     loadStage(game.stage);
     return game;
+  }
+
+  /**
+   * Full-screen raycast laser sight from blaster muzzle across the 640x360 arena
+   * until hitting a target, barrel, platform, water surface, or viewport edge.
+   */
+  function computeAimRay(game) {
+    const h = game.hero;
+    const dx = Math.cos(h.angle);
+    const dy = Math.sin(h.angle);
+    const startX = h.x + dx * 20;
+    const startY = h.y + dy * 20;
+    const maxDist = 720;
+    const stepSize = 4;
+
+    for (let d = 0; d <= maxDist; d += stepSize) {
+      const rx = startX + dx * d;
+      const ry = startY + dy * d;
+
+      if (rx < 0 || rx > VIEW_W || ry < 0 || ry > WATER_Y + 4) {
+        return { startX, startY, endX: clamp(rx, 0, VIEW_W), endY: clamp(ry, 0, WATER_Y + 4), dist: d, hitType: ry >= WATER_Y ? 'water' : 'edge', hitObj: null };
+      }
+
+      for (const barrel of (game.barrels || [])) {
+        if (!barrel.exploded && Math.hypot(rx - barrel.x, ry - barrel.y) <= barrel.r + 4) {
+          return { startX, startY, endX: rx, endY: ry, dist: d, hitType: 'barrel', hitObj: barrel };
+        }
+      }
+
+      for (const t of (game.targets || [])) {
+        if (t.alive && Math.hypot(rx - t.x, ry - t.y) <= t.r + 6) {
+          return { startX, startY, endX: rx, endY: ry, dist: d, hitType: 'target', hitObj: t };
+        }
+      }
+
+      if (d > 24) {
+        for (const p of (game.platforms || [])) {
+          if (rx >= p.x && rx <= p.x + p.w && ry >= p.y && ry <= p.y + p.h) {
+            return { startX, startY, endX: rx, endY: ry, dist: d, hitType: 'platform', hitObj: p };
+          }
+        }
+      }
+    }
+
+    return {
+      startX, startY,
+      endX: startX + dx * maxDist,
+      endY: startY + dy * maxDist,
+      dist: maxDist,
+      hitType: 'none',
+      hitObj: null
+    };
   }
 
   function render(ctx, view, game) {
@@ -635,25 +785,53 @@
       ctx.fillText('💦', b.x, b.y);
     }
 
-    // 8. Targets (Cute Beach Dummies / Crabs + Optional Rune Shield)
+    // 8. Targets (Animated Idle + Humorous Ragdoll Tumble into Water!)
     for (const t of game.targets) {
-      if (!t.alive) continue;
+      if (!t.alive && !t.knockback) continue;
       const tx = Math.round(t.x);
-      const ty = Math.round(t.y);
-      // Body (bright yellow shirt like Bullet Bros target, pixel art style)
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(tx - 10, ty + 6, 8, 10);
-      ctx.fillRect(tx + 2, ty + 6, 8, 10);
-      ctx.fillStyle = '#facc15';
-      ctx.fillRect(tx - 11, ty - 8, 22, 16);
-      ctx.fillStyle = '#fed7aa';
-      ctx.fillRect(tx - 8, ty - 22, 16, 14);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(tx - 5, ty - 17, 3, 3);
-      ctx.fillRect(tx + 2, ty - 17, 3, 3);
+      const bob = t.alive ? Math.round(Math.sin(game.tick * 0.14 + tx) * 2) : 0;
+      const ty = Math.round(t.y) + bob;
+      const armWave = t.alive ? Math.round(Math.sin(game.tick * 0.18 + tx) * 4) : 0;
 
-      // Rune Shield Aura & Typing Badge
-      if (t.shieldChar) {
+      ctx.save();
+      ctx.translate(tx, ty);
+      if (!t.alive && t.knockback) {
+        ctx.rotate(t.rot || 0);
+        if (t.inWater) ctx.globalAlpha = 0.78;
+      }
+
+      // Legs
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-9, 6, 7, 10);
+      ctx.fillRect(2, 6, 7, 10);
+      // Waving Arms
+      ctx.fillStyle = '#fed7aa';
+      ctx.fillRect(-16, -6 + armWave, 6, 10);
+      ctx.fillRect(10, -6 - armWave, 6, 10);
+      // Yellow Shirt Body
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-11, -8, 22, 16);
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(-11, 2, 22, 6);
+      // Head & Expressive Face (X_X when knocked out!)
+      ctx.fillStyle = '#fed7aa';
+      ctx.fillRect(-8, -22, 16, 14);
+      ctx.fillStyle = '#0f172a';
+      if (t.alive) {
+        ctx.fillRect(-5, -17, 3, 3);
+        ctx.fillRect(2, -17, 3, 3);
+        ctx.fillRect(-3, -12, 6, 2);
+      } else {
+        // Dizzy X eyes when splashed!
+        ctx.fillRect(-6, -18, 4, 2);
+        ctx.fillRect(-5, -19, 2, 4);
+        ctx.fillRect(2, -18, 4, 2);
+        ctx.fillRect(3, -19, 2, 4);
+      }
+      ctx.restore();
+
+      // Rune Shield Aura & Typing Badge (only while alive)
+      if (t.alive && t.shieldChar) {
         ctx.strokeStyle = '#facc15';
         ctx.lineWidth = 3;
         ctx.strokeRect(tx - 18, ty - 28, 36, 48);
@@ -670,48 +848,102 @@
       }
     }
 
-    // 9. Hero (16-Bit Striped Splash Bro with Water Blaster + Aim Guide!)
+    // 9. Full-Length Raycast Laser Sight (reaches all the way to targets/barrels!)
     const h = game.hero;
+    const ray = computeAimRay(game);
+    const locked = ray.hitType === 'target' || ray.hitType === 'barrel';
     ctx.save();
-    ctx.translate(Math.round(h.x), Math.round(h.y));
+    ctx.strokeStyle = h.holding
+      ? (locked ? '#ef4444' : '#facc15')
+      : (locked ? 'rgba(239, 68, 68, 0.72)' : 'rgba(254, 240, 138, 0.48)');
+    ctx.lineWidth = h.holding ? (locked ? 3 : 2) : 1.5;
+    if (ctx.setLineDash) ctx.setLineDash(h.holding ? [7, 5] : [4, 6]);
+    ctx.beginPath();
+    ctx.moveTo(Math.round(ray.startX), Math.round(ray.startY));
+    ctx.lineTo(Math.round(ray.endX), Math.round(ray.endY));
+    ctx.stroke();
+    if (ctx.setLineDash) ctx.setLineDash([]);
 
-    // Aim dotted line while holding (super helpful for kids!)
-    if (h.holding) {
-      ctx.strokeStyle = '#fef08a';
+    // Laser Impact Dot / Target Lock Box
+    const ix = Math.round(ray.endX);
+    const iy = Math.round(ray.endY);
+    if (locked) {
+      const pulse = 10 + Math.round(Math.sin(game.tick * 0.35) * 3);
+      ctx.strokeStyle = '#ef4444';
       ctx.lineWidth = 2;
-      if (ctx.setLineDash) ctx.setLineDash([5, 5]);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(h.angle) * 95, Math.sin(h.angle) * 95);
-      ctx.stroke();
-      if (ctx.setLineDash) ctx.setLineDash([]);
+      ctx.strokeRect(ix - pulse, iy - pulse, pulse * 2, pulse * 2);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(ix - 3, iy - 3, 6, 6);
+    } else if (h.holding) {
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(ix - 2, iy - 2, 4, 4);
     }
+    ctx.restore();
 
+    // 10. Hero (Articulated 16-Bit Striped Splash Bro with Legs, Arms, Headband & Recoil!)
+    ctx.save();
+    const idleBob = h.onGround && !h.holding ? Math.round(Math.sin(game.tick * 0.12) * 1.5) : 0;
+    ctx.translate(Math.round(h.x), Math.round(h.y) + idleBob);
     ctx.rotate(h.angle);
+    ctx.scale(h.scaleX || 1, h.scaleY || 1);
+
+    // Animated Legs (tucked while spinning in air, swinging in flight, planted on ground)
+    const legSwing = h.onGround ? 0 : Math.round(Math.sin(h.limbPhase || 0) * 6);
+    const legTuck = h.holding ? -4 : 0;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-8 + legSwing, 8 + legTuck, 6, 9);
+    ctx.fillRect(2 - legSwing, 8 + legTuck, 6, 9);
+    // Sneakers
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(-9 + legSwing, 15 + legTuck, 8, 3);
+    ctx.fillRect(1 - legSwing, 15 + legTuck, 8, 3);
+
     // Striped shirt body (nod to Bullet Bros!)
     ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(-10, -8, 20, 18);
+    ctx.fillRect(-10, -8, 20, 17);
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(-10, -6, 20, 3);
     ctx.fillRect(-10, 0, 20, 3);
     ctx.fillRect(-10, 6, 20, 3);
-    // Head + headband
+
+    // Back arm swinging for balance
+    const armSwing = h.onGround ? Math.round(Math.sin(game.tick * 0.12) * 2) : -legSwing;
+    ctx.fillStyle = '#fed7aa';
+    ctx.fillRect(-14, -4 + Math.round(armSwing * 0.5), 5, 10);
+
+    // Fluttering 2-segment pixel headband tail
+    const hb1 = Math.round(Math.sin(h.headbandWave || 0) * 3);
+    const hb2 = Math.round(Math.cos((h.headbandWave || 0) * 1.3) * 4);
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(-15, -19 + hb1, 8, 4);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(-21, -18 + hb2, 7, 3);
+
+    // Head + headband + determined eyes
     ctx.fillStyle = '#fed7aa';
     ctx.fillRect(-7, -20, 14, 12);
     ctx.fillStyle = '#0ea5e9';
     ctx.fillRect(-8, -19, 16, 4);
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(1, -14, 3, 3);
-    // Water Blaster pointing along +X (direction of aim)
+
+    // Water Blaster with animated recoil kickback!
+    const kick = h.recoilTimer > 0 ? -Math.round((h.recoilTimer / 12) * 5) : 0;
+    ctx.fillStyle = '#fed7aa';
+    ctx.fillRect(4 + kick, -3, 6, 6); // trigger hand
     ctx.fillStyle = '#0284c7';
-    ctx.fillRect(8, -4, 16, 8);
+    ctx.fillRect(8 + kick, -4, 16, 8);
     ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(10, -2, 12, 4);
+    ctx.fillRect(10 + kick, -2, 12, 4);
     ctx.fillStyle = '#facc15';
-    ctx.fillRect(22, -3, 4, 6);
+    ctx.fillRect(22 + kick, -3, 4, 6);
     ctx.restore();
 
-    // 10. Water Bullets & Splash Rings
+    // 11. Water Bullets, Droplets & Splash Rings
+    for (const d of (game.droplets || [])) {
+      ctx.fillStyle = d.color || '#bae6fd';
+      ctx.fillRect(Math.round(d.x), Math.round(d.y), d.size || 3, d.size || 3);
+    }
     for (const b of game.bullets) {
       ctx.fillStyle = '#e0f2fe';
       ctx.fillRect(Math.round(b.x - 5), Math.round(b.y - 5), 10, 10);
@@ -770,7 +1002,7 @@
     ctx.fillText('🖱️/Space กดค้างหมุนเล็ง → ปล่อยยิงดีดตัว 💦 | 🖱️ขวา เริ่มด่านใหม่ | ⌨️ พิมพ์อักษรทำลายโล่/เติมน้ำ', VIEW_W / 2, VIEW_H - 14);
   }
 
-  const ArcadePuzzleSplashBros = { createGame, render };
+  const ArcadePuzzleSplashBros = { createGame, render, computeAimRay };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = ArcadePuzzleSplashBros;
   }

@@ -140,3 +140,33 @@ test('Splash Flip Bros: right-click quick-resets stage and render() draws cleanl
     SplashBros.render(ctx, null, game, 1);
   });
 });
+
+test('Splash Flip Bros: computeAimRay extends full screen to reach distant barrels/targets (not stubbed at 95px)', () => {
+  const game = SplashBros.createGame(['ก', 'ด'], 1);
+  const target = game.targets[0];
+  // Aim hero directly at the distant right-side target (> 350px away)
+  game.hero.angle = Math.atan2(target.y - game.hero.y, target.x - game.hero.x);
+  const ray = SplashBros.computeAimRay(game);
+  assert.ok(ray.dist >= 300, `laser ray must reach distant targets (got ${ray.dist}px)`);
+  assert.equal(ray.hitType, 'target', 'ray aimed at target should lock onto target');
+});
+
+test('Splash Flip Bros: hero has squash/stretch, recoil kickback, limb animation & targets ragdoll-tumble when hit', () => {
+  const game = SplashBros.createGame(['ก', 'ด'], 1);
+  const initialLimb = game.hero.limbPhase;
+  game.handlePressStart();
+  for (let i = 0; i < 6; i++) game.update({}, 1);
+  assert.ok(game.hero.limbPhase > initialLimb, 'hero limbPhase should animate during jump/spin');
+
+  game.handlePressRelease();
+  assert.ok(game.hero.recoilTimer > 0, 'blaster recoilTimer should trigger on shot');
+  assert.notEqual(game.hero.scaleX, 1, 'squash-and-stretch should deform on shot/recoil');
+
+  // Hit target -> enters ragdoll knockback tumble
+  const target = game.targets[0];
+  target.shieldChar = null;
+  game.bullets.push({ x: target.x, y: target.y, vx: 14, vy: 0, r: 6, alive: true, mega: false });
+  game.update({}, 1);
+  assert.equal(target.alive, false);
+  assert.equal(target.knockback, true, 'hit target should tumble with ragdoll knockback');
+});
